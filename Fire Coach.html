@@ -77,7 +77,8 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .t.alterno{box-shadow:inset 0 0 0 2px var(--acento)}
 
 /* Mesa: la Fire y el coach */
-.mesa{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:22px 30px;padding:20px max(16px,2.2vw) 30px;max-width:1840px;margin:0 auto;align-items:start}
+.mesa{display:grid;grid-template-columns:minmax(0,1fr) 336px;grid-template-rows:auto 1fr;gap:22px 30px;padding:20px max(16px,2.2vw) 30px;max-width:1840px;margin:0 auto;align-items:start}
+.mesa>:first-child{grid-row:1/span 2}#guia,#coach{grid-column:2}
 .corre{overflow-x:auto;padding-bottom:10px}
 .fire{background:var(--casco);color:var(--tc);border-radius:12px;padding:clamp(12px,1.5vw,22px);box-shadow:inset 0 1px 0 var(--plano),0 9px 0 var(--canto);min-width:640px;container-type:inline-size;user-select:none;-webkit-user-select:none}
 .alto{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;justify-content:space-between;margin-bottom:14px}
@@ -135,6 +136,25 @@ input[type=range]::-moz-range-thumb{width:16px;height:28px;background:currentCol
 .con-nombre{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .enlaces{display:flex;gap:4px 18px;flex-wrap:wrap}.enlaces button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 .enlaces button:disabled{opacity:.5;text-decoration:none;cursor:default}
+
+/* Guía: la lección va junto a la Fire, y lo que sigue late */
+@keyframes late{50%{outline-color:transparent}}
+@keyframes destella{50%{background:#fff;color:#000}}
+.pad.guia{outline:3px solid var(--tc);outline-offset:2px;animation:destella .64s steps(1) infinite}
+.t.guia,.perilla.guia,.select.guia{outline:3px solid var(--tc);outline-offset:2px;animation:late .8s steps(2,jump-none) infinite}
+.tira .guia,.lleno.guia,#frase h2.guia{outline:3px solid currentColor;outline-offset:3px;animation:late .8s steps(2,jump-none) infinite}.tira .guia{outline-offset:-4px}
+#guia{background:var(--tinta);color:var(--campo);padding:16px 18px 18px;border-top:6px solid var(--acento)}#guia.bien{border-color:#35e08a}#guia:focus{outline:none}
+.g-cabeza{display:flex;align-items:baseline;gap:12px}.g-cabeza h2{font-size:20px;font-weight:760;font-stretch:106%;line-height:1.15;margin-right:auto}
+#guia button{min-height:44px;font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}#guia .g-cabeza button{min-height:32px}#guia button:disabled{opacity:.5;cursor:default}
+#g-avance{display:flex;gap:4px;margin:10px 0 12px}#g-avance i{flex:1;height:6px;box-shadow:inset 0 0 0 1.5px currentColor}#g-avance .ya{background:currentColor}#g-avance .va{background:linear-gradient(90deg,currentColor 50%,transparent 0)}
+#g-num{font-size:15px;font-weight:600}#g-texto{font-size:19px;line-height:1.36;font-weight:480;margin-top:2px}#g-texto b{font-weight:760}
+#g-falta{margin-top:10px;font-weight:700;padding-left:12px;border-left:4px solid var(--acento)}#g-detalle{margin-top:10px;font-size:15.5px;line-height:1.42}
+.g-fila{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-top:12px}#guia .g-lleno{background:var(--campo);color:var(--tinta);padding:0 18px;text-decoration:none;flex:1 0 100%}
+.g-intro{max-width:76ch;margin:-4px 0 18px}#g-cuantas{margin-right:auto}#panel-guia .fila-titulo h2{margin-right:0}
+#lecciones{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:26px 34px;align-items:start}
+#lecciones h3{font-size:19px;font-weight:720;line-height:1.2;margin-bottom:4px}#lecciones p{max-width:46ch;min-height:2lh}#lecciones .g-fila{margin-top:10px}
+#lecciones details{margin-top:6px}#lecciones summary{cursor:pointer;min-height:36px;align-content:center;font-size:15px}#lecciones ol{margin:4px 0 0;padding-left:22px;display:grid;gap:9px;font-size:15.5px;line-height:1.45}#lecciones ol span{opacity:.86}
+#panel-guia>h3{font-size:19px;font-weight:720;margin:30px 0 10px}#fallas{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px 34px}#fallas dt{font-weight:650}#fallas dd{margin:2px 0 0;font-size:15.5px;line-height:1.45;max-width:50ch}
 
 /* Coach */
 #mira{margin-bottom:20px;--sobre:var(--campo)}#mira button{flex:1 1 auto;padding:0 12px}#mira b{font-weight:750;font-variant-numeric:tabular-nums;margin-left:4px}
@@ -220,12 +240,12 @@ summary{font-size:20px;font-weight:700;font-stretch:106%;cursor:pointer;min-heig
 summary::before{content:"+";font-size:26px;width:18px}details[open] summary::before{content:"–"}
 summary::-webkit-details-marker{display:none}
 table{border-collapse:collapse;width:100%;margin-top:8px}td,th{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1.5px solid color-mix(in srgb,currentColor 34%,transparent)}th{font-weight:650}
-td:first-child{font-weight:650;white-space:nowrap}.ayuda p{margin-top:16px;max-width:75ch}
+td:first-child{font-weight:650;white-space:nowrap}.ayuda p{margin-top:16px;max-width:75ch}.ayuda summary+p{margin:2px 0 14px}
 
 @container (max-width:735px){.rejilla{grid-template-columns:66px repeat(16,minmax(0,1fr));gap:5px}.solo small{display:none}.solo{padding:0 4px 0 12px;font-size:13px}.alto{justify-content:center}.perillas{flex-basis:100%;justify-content:center}.perilla{max-width:104px}}
 @media (max-width:1079px){
   .estante{grid-template-columns:repeat(4,minmax(0,1fr))}.estante button{min-height:68px}
-  .mesa{grid-template-columns:minmax(0,1fr)}
+  .mesa{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.mesa>:first-child{grid-row:auto}#guia{grid-column:1;order:-1}#coach{grid-column:1}
   #coach{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;align-items:start}
   .armar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.armar>:first-child{grid-column:1/-1}.octava{max-width:460px;flex:0 0 128px}
 }
@@ -237,7 +257,7 @@ td:first-child{font-weight:650;white-space:nowrap}.ayuda p{margin-top:16px;max-w
   #coach,.armar{grid-template-columns:minmax(0,1fr)}
   .estante{grid-template-columns:repeat(2,minmax(0,1fr))}.grados{grid-template-columns:repeat(2,minmax(0,1fr))}
   #panel-presets h2,#nombre-preset{flex:1 0 100%;width:100%}#panel-presets .boton{flex:1;padding-inline:10px}
-  .tira{flex-wrap:wrap}#activo{display:none}.tira h1{margin-right:auto}#aviso{flex-wrap:wrap}.midi{grid-template-columns:minmax(0,1fr)}
+  .tira{flex-wrap:wrap;padding-bottom:6px}#activo{display:none}.tira h1{margin-right:auto}.tira::after{content:"";order:1;flex-basis:100%}#conectar{order:1;padding-right:0}.tira [aria-controls]{order:2;flex:1;padding:0;box-shadow:inset 0 0 0 1px var(--plano)}#lecciones p{min-height:0}#aviso{flex-wrap:wrap}.midi{grid-template-columns:minmax(0,1fr)}
   #midi-pistas li:not(.vacio){grid-template-columns:90px minmax(0,1fr) 78px;gap:8px}
   td:first-child{white-space:normal}table{font-size:15px}
 }
@@ -245,12 +265,20 @@ td:first-child{font-weight:650;white-space:nowrap}.ayuda p{margin-top:16px;max-w
 </head>
 <body>
 <claude-header class="tira"><h1>Fire Coach</h1><span id="activo"></span>
+  <button id="ver-guia" aria-expanded="false" aria-controls="panel-guia">Guía</button>
   <button id="ver-presets" aria-expanded="false" aria-controls="panel-presets">Presets</button>
   <button id="ver-midi" aria-expanded="false" aria-controls="panel-midi">MIDI</button>
   <button id="ver-temas" aria-expanded="false" aria-controls="panel-temas">Temas</button>
   <button id="conectar"><i></i><span>Conectar Fire</span></button>
 </claude-header>
 <div id="aviso" class="franja" role="alert" hidden><p></p><button data-x="accion" hidden></button><button data-x="cerrar">Cerrar</button></div>
+<section id="panel-guia" class="franja" aria-label="Guía" hidden>
+  <div class="fila-titulo"><h2>Guía</h2><span id="g-cuantas"></span><button class="boton" id="g-mio" hidden>Regresar a lo que tenía</button><button class="boton" id="g-leer">Leer todo</button></div>
+  <p class="g-intro">Cada lección se hace tocando. Lo que sigue parpadea en tu Fire y aquí en la pantalla, y el paso se marca solo cuando lo haces. Las filas de pads se cuentan de arriba abajo. Al terminar puedes regresar a lo que tenías.</p>
+  <ol id="lecciones"></ol>
+  <h3>Si algo no sale</h3>
+  <dl id="fallas"></dl>
+</section>
 <section id="panel-presets" class="franja" aria-label="Mis presets" hidden>
   <div class="fila-titulo"><h2>Mis presets</h2><button class="boton" id="importar">Importar</button><button class="boton" id="exportar">Exportar todos</button><input type="file" id="archivo" accept=".json,application/json" hidden></div>
   <form id="form-preset" class="con-nombre"><input id="nombre-preset" class="campo" maxlength="40" aria-label="Nombre del preset" autocomplete="off"><button class="boton" type="button" id="actualizar" hidden>Guardar cambios</button><button class="boton" type="submit" id="guardar-preset">Guardar preset</button></form>
@@ -291,6 +319,13 @@ td:first-child{font-weight:650;white-space:nowrap}.ayuda p{margin-top:16px;max-w
       <div class="enlaces"><button id="deshacer">Deshacer</button><button id="rehacer">Rehacer</button><button id="cero">Empezar de cero</button></div>
     </div>
   </div>
+  <section id="guia" aria-label="Lección de la guía" tabindex="-1" hidden>
+    <div class="g-cabeza"><h2 id="g-titulo"></h2><button id="g-cerrar">Cerrar</button></div>
+    <div id="g-avance" aria-hidden="true"></div>
+    <div aria-live="polite"><p id="g-num"></p><p id="g-texto"></p><p id="g-falta" hidden></p></div>
+    <p id="g-detalle" hidden></p>
+    <div class="g-fila"><button id="g-listo" class="g-lleno"></button><button id="g-saltar">Saltar este paso</button><button id="g-atras">Anterior</button><button id="g-lista">Lecciones</button></div>
+  </section>
   <section id="coach" aria-label="Coach">
     <div>
       <div class="chips" id="mira" role="group" aria-label="Qué califica el coach" hidden></div>
@@ -337,6 +372,7 @@ td:first-child{font-weight:650;white-space:nowrap}.ayuda p{margin-top:16px;max-w
 </main>
 
 <div class="ayuda"><details><summary>Qué hace cada control de tu Fire</summary>
+  <p>Esta tabla es para consultar. Si quieres aprender paso a paso, abre <b>Guía</b>, arriba.</p>
   <table><thead><tr><th>Control</th><th>Qué hace</th></tr></thead><tbody id="ayuda"></tbody></table>
   <p><b>En el teclado de la PC:</b> espacio para tocar o parar, 1 a 7 para los grados, 0 para silencio, flechas para mover el paso, C para entrar a la canción, Shift hace lo mismo que el SHIFT de la Fire, Ctrl+Z deshace y Ctrl+S guarda tu preset.</p>
 </details></div>
@@ -3019,6 +3055,154 @@ const Figura = ((T, Coach, Cancion, Temas) => {
 </script>
 <script>
 /* ───────────────────────────────────────────────────────────
+   GUÍA: las instrucciones de la app, en lecciones que se hacen tocando.
+   Cada paso trae su texto, lo que se enciende y cómo saber que ya lo hiciste.
+   De aquí mismo sale GUIA.md, así que lo que se lee es lo que se practica.
+   ───────────────────────────────────────────────────────────
+   t  texto completo, con los controles entre **        o  versión corta para la pantalla de la Fire
+   d  detalle    r  cómo se hace con el mouse           m  qué encender: { pads, b: botones, k: perillas, sel, el: parte de la página }
+   h  (c, a, ev) => ¿ya lo hizo?  c: cómo está la app, a: cómo estaba al empezar el paso, ev: lo que acaba de tocar
+   van  ['nota', 3]: hay que hacerlo varias veces, y dice cuántas van
+   listo  no hay nada que detectar: se avanza con el botón Listo o presionando SELECT
+   llega  si la app no está donde el paso la necesita, dice primero cómo llegar. Así la explicación de lo que ves se queda mientras lo ves
+   juega  controles con los que se vale seguir probando: no pasa al siguiente hasta que los sueltas                       */
+const Guia = (() => {
+  const dif = k => (c, a) => String(c[k]) !== String(a[k]), mas = (k, n = 1) => (c, a) => c.s[k] >= a.s[k] + n, enModo = m => c => c.modo === m, enPad = m => (c, a, ev) => c.modo === m && !!ev && ev.t === 'pad';
+  const fila = (f, de, a) => Array.from({ length: a - de + 1 }, (_, i) => (f - 1) * 16 + de - 1 + i), otros = (l, va) => l.filter((_, i) => i !== va);
+  const NOTAS = fila(1, 1, 7), PERILLAS = [0, 1, 2, 3], SOLOS = ['solo1', 'solo2', 'solo3', 'solo4'], FLECHAS = ['arriba', 'abajo'];
+  const ir = (si, o, x) => c => (si(c) ? null : { o, ...x }), los = (...l) => c => { for (const f of l) { const r = f(c); if (r) return r; } return null; };
+  const LLEGA = {
+    pads: ir(c => c.modo === 'armonia' || c.modo === 'melodia', 'Primero presiona STEP', { b: ['step'] }),
+    armonia: ir(enModo('armonia'), 'Primero presiona STEP', { b: ['step'] }), melodia: ir(enModo('melodia'), 'Primero presiona NOTE', { b: ['note'] }), ritmo: ir(enModo('ritmo'), 'Primero presiona DRUM', { b: ['drum'] }),
+    coach: ir(enModo('coach'), 'Primero presiona PERFORM', { b: ['perform'] }), tension: ir(enModo('tension'), 'Primero SHIFT + PERFORM', { b: ['shift', 'perform'] }),
+    cancion: ir(c => c.modo === 'cancion' && c.cancion, 'Primero presiona PATTERN/SONG', { b: ['song'] }), presets: ir(enModo('presets'), 'Primero SHIFT + BROWSER', { b: ['shift', 'browser'] }),
+    sonando: ir(c => c.suena, 'Primero presiona PLAY', { b: ['play'] }), tocaCancion: ir(c => c.tocaCancion, 'Primero presiona PLAY', { b: ['play'] }), grabando: ir(c => c.rec, 'Primero presiona REC', { b: ['rec'] }),
+    macros: ir(c => c.banco === 'macros', 'Presiona MODE hasta ver Macros', { b: ['modo'] }), toque: ir(c => c.banco === 'toque', 'Presiona MODE hasta ver Toque', { b: ['modo'] }),
+    tonalidad: ir(c => c.param === 0, 'Presiona SELECT hasta ver Tonalidad', { sel: true }), tempo: ir(c => c.param === 2, 'Presiona SELECT hasta ver Tempo', { sel: true }), tema: ir(c => c.param === 3, 'Presiona SELECT hasta ver Tema', { sel: true }),
+  };
+
+  // Casa, lejos, tensión y casa: tónica, subdominante, dominante y tónica, cuatro pasos cada una
+  const FRASE = [0, 3, 4, 0].flatMap(d => [d, d, d, d]);
+  // Mientras lo que va antes del cursor esté bien, se enciende el grado que sigue. Si no, primero el paso al que hay que regresar
+  const siguienteAcorde = c => {
+    const j = c.steps.findIndex((d, k) => d !== FRASE[k]), bien = j < 0 ? 16 : j, g = FRASE[c.sel], i = bien & ~3;
+    return c.sel > bien ? { pads: [32 + i], o: `Regresa al paso ${i + 1}, en la fila 3` } : { pads: [g], b: c.sel % 4 ? [] : ['shift'], o: c.sel % 4 ? `Sigue con el grado ${g + 1}` : `SHIFT + grado ${g + 1}: llena 4 pasos` };
+  };
+
+  const LECCIONES = [
+    { id: 'conectar', titulo: 'Conecta tu Fire', para: 'Para componer desde los pads de tu Akai Fire. Si vas a usar la app con el mouse, salta esta lección.',
+      enClaude: [{ t: 'Dentro de Claude, esta página no puede usar MIDI. Para tocar con tu Fire, descarga el archivo **Fire Coach.html** y ábrelo en Chrome: ahí está esta misma guía.', o: 'Para usar tu Fire, abre el archivo en Chrome', listo: true }],
+      pasos: [
+        { t: 'Cierra FL Studio. Windows deja que un solo programa a la vez use la Fire. Si necesitas FL abierto, apágala ahí en **Options > MIDI settings**.', o: 'Cierra FL Studio', listo: true, h: c => c.conectada },
+        { t: 'Conecta la Fire por USB y haz clic en **Conectar Fire**, arriba a la derecha. Si Chrome pregunta si puede usar tus dispositivos MIDI, acepta.', o: 'Haz clic en Conectar Fire', d: 'Si Chrome recuerda el permiso, la próxima vez se conecta sola.', m: () => ({ el: '#conectar' }), h: c => c.conectada },
+        { t: 'Toca cualquier pad de tu Fire. De aquí en adelante, lo que sigue parpadea en ella y su pantalla te dice qué hacer.', o: 'Toca cualquier pad. Lo que sigue va a parpadear así', m: () => ({ pads: [0, 15, 48, 63] }), h: (c, a, ev) => !!ev && ev.t === 'pad' && ev.fisico },
+      ] },
+    { id: 'loop', titulo: 'Tu primer loop', para: 'Elige un género, hazlo sonar y muévele con las perillas.', pasos: [
+      { t: 'Toca un pad del 9 al 16 de la fila 1. Cada uno es un género con su loop, su sonido y sus colores. El 11, por ejemplo, es House.', o: 'Elige un género: pads 9 a 16 de la fila 1', d: 'Si tienes una canción sin guardar, la app te pide repetir el toque antes de quitarla.', llega: LLEGA.pads, m: () => ({ pads: fila(1, 9, 16) }), h: mas('genero'), juega: fila(1, 9, 16) },
+      { t: 'Presiona **PLAY**.', o: 'Presiona PLAY', m: () => ({ b: ['play'] }), h: c => c.suena },
+      { t: 'Gira las cuatro perillas. Son las macros del género, y la pantalla dice qué mueve cada una.', o: 'Gira las perillas: son las macros del género', r: 'Con el mouse, arrástralas hacia arriba o hacia abajo, o usa la rueda.', llega: los(LLEGA.sonando, LLEGA.macros), m: () => ({ k: PERILLAS }), h: dif('macros'), juega: ['perilla'] },
+      { t: 'Gira **SELECT** para cambiar la tonalidad. Todo el loop se mueve, y las notas se escriben como van en esa tonalidad.', o: 'Gira SELECT: cambia la tonalidad', r: 'Con el mouse, arrástralo o usa la rueda. Un clic es como presionarlo.', llega: los(LLEGA.sonando, LLEGA.tonalidad), m: () => ({ sel: true }), h: dif('key'), juega: ['giro'] },
+      { t: 'Presiona **SELECT** dos veces, hasta que la pantalla diga Tempo, y gíralo.', o: 'Gira SELECT: cambia el tempo', d: 'Al presionarlo recorres tonalidad, escala, tempo y tema de color.', llega: los(LLEGA.sonando, LLEGA.tempo), m: () => ({ sel: true }), h: dif('bpm'), juega: ['giro'] },
+      { t: '**ALT** deshace lo último que hiciste. **SHIFT + ALT** lo rehace.', o: 'ALT deshace lo último. Presiónalo', m: () => ({ b: ['alt'] }), h: mas('deshacer') },
+      { t: 'Presiona **SELECT** una vez más y gíralo: cambia el tema de color, en la pantalla y en los pads de tu Fire.', o: 'Gira SELECT: cambia el tema de color', d: 'En la PC, el panel **Temas** sirve para crear los tuyos.', llega: LLEGA.tema, m: () => ({ sel: true }), h: dif('tema'), juega: ['giro'] },
+      { t: 'Presiona **STOP**.', o: 'Presiona STOP', m: () => ({ b: ['stop'] }), h: c => !c.suena },
+    ] },
+    { id: 'acordes', titulo: 'Acordes', para: 'La fila 3 son los 16 pasos de tu frase. Cada color es un grado de la escala.', pasos: [
+      { t: 'Presiona **STEP** para entrar a Armonía y toca el primer pad de la fila 3. Es el paso 1: queda elegido, y es el que vas a escribir.', o: 'Toca el paso 1: primer pad de la fila 3', llega: LLEGA.armonia, m: () => ({ pads: [32] }), h: (c, a, ev) => enPad('armonia')(c, a, ev) && ev.id === 32 },
+      { t: 'Mantén **SHIFT** y toca los grados 1, 4, 5 y 1 en la fila 1. Con SHIFT, cada toque llena 4 pasos.', o: 'SHIFT + grados 1, 4, 5 y 1', d: 'Sin SHIFT, cada toque escribe un paso y avanza. El pad 8 liga: repite el acorde anterior. **GRID ◄ ►** te mueve sin escribir.', r: 'Con el mouse, haz clic en **SHIFT** y luego en el pad. Vale para un toque.', llega: LLEGA.armonia, m: siguienteAcorde, h: (c, a) => mas('acorde')(c, a) && c.sel === 0 && String(c.steps) === String(FRASE) },
+      { t: 'Presiona **PLAY** y escucha: empieza en casa, se aleja, aprieta y regresa. Eso hacen la tónica, la subdominante, la dominante y otra vez la tónica.', o: 'Escucha: casa, se aleja, aprieta y regresa', llega: LLEGA.sonando, listo: true },
+      { t: 'Dale color. Los pads 1 a 5 de la fila 2 son tríada, séptima, novena, add9 y sus4. Prueba un par.', o: 'Dale color: pads 1 a 5 de la fila 2', llega: LLEGA.pads, m: c => ({ pads: otros(fila(2, 1, 5), c.color) }), van: ['color', 2], juega: fila(2, 1, 5) },
+      { t: 'Los pads 6 a 8 de la fila 2 son las inversiones: el mismo acorde con otra nota en el bajo. Pasa por las tres.', o: 'Inversiones: pads 6 a 8 de la fila 2', llega: LLEGA.pads, m: c => ({ pads: otros(fila(2, 6, 8), c.inv) }), van: ['inv', 2], juega: fila(2, 6, 8) },
+      { t: 'Los pads 9 a 16 de la fila 2 son progresiones ya hechas: épica, pop, jazz, andaluza, cadencia, groove, canon y pedal. Prueba un par.', o: 'Progresiones: pads 9 a 16 de la fila 2', llega: LLEGA.pads, m: () => ({ pads: fila(2, 9, 16) }), van: ['prog', 2], juega: fila(2, 9, 16) },
+      { t: '**PATTERN ▲** y **▼** alargan o acortan la frase: los mismos 16 pasos en 1, 2 o 4 compases.', o: 'PATTERN ▲ o ▼: cuánto dura la frase', llega: LLEGA.pads, m: c => ({ b: c.bars === 4 ? ['abajo'] : c.bars === 1 ? ['arriba'] : FLECHAS }), h: dif('bars'), juega: FLECHAS },
+    ] },
+    { id: 'melodia', titulo: 'Melodía', para: 'Siete notas que siempre caen en la escala. Tú decides cuáles y cuándo.', pasos: [
+      { t: 'Presiona **NOTE** y toca tres notas en la fila 1. Las que más brillan están en el acorde de ese paso. Las tenues son de paso, y también se valen. Cada una se escribe en el paso elegido de la fila 4, y el cursor avanza solo.', o: 'Toca tres notas en la fila 1', d: 'Para escribir en otro lado, toca primero ese paso en la fila 4. La pantalla dice si la nota es del acorde, de paso o si choca. Chocar no está prohibido: a veces es justo lo que quieres.', llega: LLEGA.melodia, m: c => ({ pads: c.delAcorde }), van: ['nota', 3], juega: NOTAS },
+      { t: 'El pad 8 escribe un silencio. Una melodía también respira.', o: 'El pad 8 escribe un silencio', llega: LLEGA.melodia, m: () => ({ pads: [7] }), h: mas('silencio') },
+      { t: 'Ahora en vivo. Presiona **REC** y **PLAY**, y toca notas al ritmo: cada una cae en el paso que va pasando.', o: 'Toca notas al ritmo: se graban', d: 'Mientras grabas, las que más brillan son las del acorde que está sonando.', llega: los(LLEGA.melodia, LLEGA.grabando, LLEGA.sonando), m: (c, a) => (c.s.grabada > a.s.grabada ? {} : { pads: NOTAS }), van: ['grabada', 4], juega: NOTAS },
+      { t: 'Presiona **REC** otra vez para dejar de grabar.', o: 'REC otra vez: deja de grabar', m: () => ({ b: ['rec'] }), h: c => !c.rec },
+      { t: '**SHIFT + PATTERN ▲** sube la melodía una octava. Con **▼**, la baja.', o: 'SHIFT + PATTERN: mueve la melodía una octava', m: c => ({ b: ['shift', c.oct > 0 ? 'abajo' : 'arriba'] }), h: dif('oct'), juega: FLECHAS },
+    ] },
+    { id: 'ritmo', titulo: 'Ritmo y toque', para: 'La batería, el swing y el volumen de cada capa.', pasos: [
+      { t: 'Presiona **DRUM** y **PLAY**. Cada fila es un golpe: kick, caja, hats y percusión, de arriba abajo. Las columnas 1, 5, 9 y 13 son los tiempos. Toca pads para poner o quitar golpes.', o: 'Toca pads: pones y quitas golpes', d: 'En Clásica pura no hay batería: las filas son pedal, acento, arpegio y pulso. En Acid, la cuarta marca los acentos de la línea.', llega: los(LLEGA.ritmo, LLEGA.sonando), m: () => ({ pads: [50, 54, 58, 62] }), van: ['golpe', 3], juega: fila(1, 1, 64) },
+      { t: 'Cada **SOLO** calla su fila. Presiónalo otra vez para que regrese.', o: 'SOLO 3 calla la fila 3. Presiónalo dos veces', llega: LLEGA.ritmo, m: () => ({ b: ['solo3'] }), van: ['solo', 2] },
+      { t: 'Presiona **MODE** hasta ver **Toque** y gira la primera perilla: es el swing. Las otras tres son humano, acento y largo de las notas.', o: 'Gira la primera perilla: es el swing', d: 'En Clásica pura, la primera arpegia los acordes.', llega: los(LLEGA.sonando, LLEGA.toque), m: () => ({ k: [0] }), h: dif('toque'), juega: ['perilla'] },
+      { t: 'Presiona **MODE** para regresar a las macros. Entre las dos está **Mezcla**: el volumen de la batería, el bajo, los acordes y la melodía.', o: 'MODE: regresa a las macros', m: () => ({ b: ['modo'] }), h: c => c.banco === 'macros' },
+      { t: 'Regresa con **STEP** y presiona **SOLO 2** dos veces. Fuera de Ritmo, los SOLO apagan una capa completa: batería, bajo, acordes o melodía.', o: 'SOLO 2 quita el bajo. Presiónalo dos veces', llega: LLEGA.pads, m: () => ({ b: ['solo2'] }), van: ['solo', 2] },
+    ] },
+    { id: 'coach', titulo: 'El coach', para: 'Califica de 0 a 100 qué tan bien armado está tu loop. Mide estructura, no gusto.', pasos: [
+      { t: 'Tu calificación está en la pantalla de la Fire, a la derecha, y en grande en la PC. Para ver trabajar al coach, vacía la melodía: **NOTE** y luego **SHIFT + STOP**.', o: 'SHIFT + STOP vacía la melodía', llega: LLEGA.melodia, m: () => ({ b: ['shift', 'stop'] }), h: c => c.melody.every(g => g < 0) },
+      { t: 'Sin melodía, la calificación baja. Presiona **BROWSER**: aplica la sugerencia que más la sube. En la PC, **Siguiente movimiento** te explica por qué.', o: 'BROWSER aplica la mejor sugerencia', m: () => ({ b: ['browser'] }), h: (c, a) => mas('sugerencia')(c, a) || !c.sug },
+      { t: 'Sigue presionando **BROWSER** hasta llegar a 85.', o: 'Sigue con BROWSER hasta llegar a 85', d: 'Cuando se apaga, el coach ya no tiene nada urgente que decirte.', m: () => ({ b: ['browser'] }), h: c => c.total >= 85 || !c.sug },
+      { t: 'Presiona **PERFORM**: cada fila se vuelve un medidor. De arriba abajo son armonía, melodía, ritmo y género. Toca una fila para arreglar justo eso.', o: 'Un medidor por fila. Toca una para arreglarla', llega: LLEGA.coach, m: () => ({ pads: [0, 16, 32, 48] }), h: enPad('coach'), juega: fila(1, 1, 64) },
+      { t: '**SHIFT + PERFORM** enseña la tensión: una columna por paso, más alta mientras más pide resolver. Toca la más alta para oír su acorde.', o: 'Toca la columna más alta y oye su acorde', llega: LLEGA.tension, m: c => ({ pads: [48 + c.tension.indexOf(Math.max(...c.tension))] }), h: enPad('tension'), juega: fila(1, 1, 64) },
+      { t: 'En la PC, baja hasta **La frase por dentro**. Ahí ves qué voces se quedan en cada cambio, cuáles se mueven y cómo vuelve tu motivo.', o: 'En la PC, mira La frase por dentro', listo: true, m: () => ({ el: '#frase h2' }) },
+      { t: 'Regresa con **STEP**.', o: 'Regresa con STEP', m: () => ({ b: ['step'] }), h: enModo('armonia') },
+    ] },
+    { id: 'cancion', titulo: 'De loop a canción', para: 'Tu loop se vuelve intro, verso, coro y final.', pasos: [
+      { t: 'Presiona **PATTERN/SONG** para entrar a Canción y luego **BROWSER**: arma la forma más común de tu género, con tu loop intacto en la parte principal.', o: 'BROWSER arma la canción', llega: LLEGA.cancion, m: () => ({ b: ['browser'] }), h: c => c.modo === 'cancion' && c.cancion && c.orden.length > 0 },
+      { t: 'Presiona **PLAY** y oye cómo entran y salen las capas. La fila 1 trae las partes (pads 1 a 8) y las formas (9 a 15). Las otras tres filas son la línea de tiempo.', o: 'Oye cómo entran y salen las capas', d: 'Si quieres otra forma, tócala: corta, pop, club, crece, AABA, ABA o rondó. El pad 16 pone o quita los rellenos entre partes.', llega: los(LLEGA.cancion, LLEGA.tocaCancion), listo: true },
+      { t: 'Toca una parte en la fila 1. La pantalla dice cuál es, y queda elegida.', o: 'Elige una parte en la fila 1', llega: LLEGA.cancion, m: c => ({ pads: c.partes.filter(i => i !== c.parte) }), h: dif('parte'), juega: fila(1, 1, 8) },
+      { t: 'Píntala: toca el primer pad apagado después del final. Cada pad son 4 compases.', o: 'Píntala: toca el primer pad apagado', llega: LLEGA.cancion, m: c => ({ pads: [16 + Math.min(47, c.orden.length)] }), h: (c, a) => c.orden.length > a.orden.length || c.orden.length >= 48 },
+      { t: 'Tócalo otra vez y se quita.', o: 'Tócalo otra vez: se quita', llega: LLEGA.cancion, m: c => ({ pads: [15 + c.orden.length] }), h: (c, a) => c.orden.length < a.orden.length },
+      { t: 'Mantén **SHIFT** y toca un pad de la línea de tiempo: la canción toca desde ahí.', o: 'SHIFT + pad de abajo: toca desde ahí', llega: LLEGA.cancion, m: c => ({ b: ['shift'], pads: [16 + (c.orden.length >> 1)] }), h: mas('desde') },
+      { t: 'Para editar una parte, elígela y presiona **STEP**, **NOTE** o **DRUM**. Lo que escribas cambia solo esa parte.', o: 'STEP: edita la parte elegida', m: () => ({ b: ['step'] }), h: c => ['armonia', 'melodia', 'ritmo'].includes(c.modo) },
+      { t: 'Con los **SOLO** le quitas capas nada más a esa parte. Así se hace una intro o un break.', o: 'SOLO: quita capas solo a esta parte', llega: LLEGA.pads, m: () => ({ b: SOLOS }), h: dif('capas'), juega: SOLOS },
+      { t: 'Mantén **SHIFT** y gira una perilla: cambia solo esta parte. Sin SHIFT, las macros y la tonalidad mueven toda la canción.', o: 'SHIFT + perilla: cambia solo esta parte', llega: LLEGA.macros, m: () => ({ b: ['shift'], k: PERILLAS }), h: (c, a, ev) => !!ev && ev.t === 'perilla' && ev.shift && dif('macros')(c, a), juega: ['perilla'] },
+      { t: '**PATTERN/SONG** regresa a la canción. Si lo presionas otra vez estando ahí, se repite solo la parte elegida.', o: 'PATTERN/SONG: regresa a la canción', m: () => ({ b: ['song'] }), h: enModo('cancion') },
+    ] },
+    { id: 'guardar', titulo: 'Guarda tus presets', para: 'Hay 64 lugares, uno por pad. Cada preset guarda el loop o la canción completa, con su tema y su mezcla.', pasos: [
+      { t: 'Mantén **SHIFT** y presiona **BROWSER** para ver tus presets.', o: 'SHIFT + BROWSER: tus presets', m: () => ({ b: ['shift', 'browser'] }), h: enModo('presets') },
+      { t: 'Mantén **SHIFT** y toca un pad apagado. Ahí queda guardado lo que estás tocando.', o: 'SHIFT + pad apagado: guarda ahí', d: 'Si el pad ya tiene otro preset, repite el toque para reemplazarlo.', llega: LLEGA.presets, m: c => ({ b: ['shift'], pads: [c.libre] }), h: (c, a) => mas('guardado')(c, a) || c.libre < 0 },
+      { t: 'Sin SHIFT, un toque carga el preset. **BROWSER** te regresa a donde estabas.', o: 'BROWSER: regresa a donde estabas', m: () => ({ b: ['browser'] }), h: c => c.modo !== 'presets' },
+      { t: 'En la PC, el panel **Presets** sirve para ponerles nombre, borrarlos y sacar una copia con **Exportar todos**. Si el que guardaste era de práctica, bórralo ahí con la ×.', o: 'En la PC, Presets les pone nombre', listo: true, m: () => ({ el: '#ver-presets' }) },
+    ] },
+    { id: 'fl', titulo: 'Llévala a FL Studio', para: 'El loop o la canción completa en MIDI, con cada instrumento en su pista.', pasos: [
+      { t: 'Haz clic en **MIDI**, arriba. Elige si quieres toda la canción o solo una parte, y los acordes como suenan aquí o sostenidos.', o: 'En la PC, haz clic en MIDI', m: () => ({ el: '#ver-midi' }), h: c => c.panel === 'midi' },
+      { t: 'Descárgalo con el botón, o desde la Fire con **SHIFT + REC**.', o: 'SHIFT + REC: descarga el MIDI', d: 'Desde la página de Claude llega en un ZIP: saca de ahí el .mid.', m: () => ({ b: ['shift', 'rec'], el: '#bajar-midi' }), h: mas('midi') },
+      { t: 'En FL Studio entra a **File > Import > MIDI file**, elige el archivo y deja marcado **Create one channel per track**.', o: 'En FL: File, Import, MIDI file', listo: true },
+      { t: 'Cada pista llega a su propio canal. Ponles tus instrumentos. La batería viene acomodada para **FPC**.', o: 'Ponle tus instrumentos a cada canal', d: 'En una canción, cada parte lleva un marcador con su nombre.', listo: true },
+      { t: 'Para usar la Fire en FL otra vez, suéltala aquí: haz clic en **Fire conectada**.', o: 'Para usarla en FL, suéltala en la PC', listo: true, m: () => ({ el: '#conectar' }), h: (c, a) => a.conectada && !c.conectada },
+    ] },
+  ];
+
+  for (const l of LECCIONES) for (const p of l.pasos) if (p.van) p.h = mas(...p.van);
+
+  const FALLAS = [
+    ['No se oye nada', 'Haz un clic en la página: Chrome no la deja sonar hasta que la tocas con el mouse. Revisa también el volumen y que ningún **SOLO** esté en rojo.'],
+    ['Dice que otro programa está usando la Fire', 'Casi siempre es FL Studio. Ciérralo, o apaga ahí la Fire en **Options > MIDI settings**, y haz clic en **Reintentar**.'],
+    ['Chrome no dio permiso de MIDI', 'Haz clic en el icono a la izquierda de la dirección, permite los dispositivos MIDI y conéctala otra vez.'],
+    ['La Fire no responde', 'Desconecta el cable USB y vuelve a conectarlo. Si sigue igual, abre **Prueba de la Fire.html**: revisa pads, luces, pantalla y perillas por separado.'],
+    ['Los pads hacen otra cosa', 'Estás en otro modo. **STEP** te regresa a Armonía desde cualquier lado.'],
+    ['Cambié o borré algo sin querer', '**ALT** deshace, un cambio a la vez. Recuerda hasta 200.'],
+    ['No encuentro mis presets', 'Se quedan donde los guardaste: el archivo y la página de Claude llevan cada uno los suyos. Pásalos de uno a otro con **Exportar todos** e **Importar**.'],
+  ];
+
+  const IDS = LECCIONES.map(l => l.id), leccion = id => LECCIONES.find(l => l.id === id), pasos = (l, enClaude) => (enClaude && l.enClaude) || l.pasos;
+  const html = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  // Lo guardado puede venir de otra versión: se queda solo lo que sigue existiendo
+  function sanear(x) {
+    const d = x && typeof x === 'object' ? x : {}, lec = IDS.includes(d.lec) ? d.lec : null, n = lec ? leccion(lec).pasos.length : 0;
+    return { hechas: IDS.filter(i => Array.isArray(d.hechas) && d.hechas.includes(i)), lec, paso: lec && Number.isInteger(d.paso) ? Math.max(0, Math.min(n, d.paso)) : 0, activa: !!lec && d.activa === true };
+  }
+  const markdown = () => `# Guía de Fire Coach
+
+Estas son las mismas lecciones que trae la app en el botón **Guía**. Ahí se hacen tocando: lo que sigue parpadea en tu Fire y cada paso se marca solo cuando lo haces.
+
+Las filas de pads se cuentan de arriba abajo, y los pads de izquierda a derecha, del 1 al 16.
+
+${LECCIONES.map((l, i) => `## ${i + 1}. ${l.titulo}\n\n${l.para}\n\n${l.pasos.map((p, k) => `${k + 1}. ${[p.t, p.d, p.r].filter(Boolean).join('\n   ')}`).join('\n')}`).join('\n\n')}
+
+## Si algo no sale
+
+${FALLAS.map(([q, r]) => `**${q}.** ${r}`).join('\n\n')}
+`;
+
+  return { LECCIONES, FALLAS, IDS, FRASE, leccion, pasos, html, sanear, markdown };
+})();
+</script>
+<script>
+/* ───────────────────────────────────────────────────────────
    APP: estado, acciones y pintura. Los pads dibujados y los físicos
    pasan por las mismas funciones, así que siempre hacen lo mismo.
    ─────────────────────────────────────────────────────────── */
@@ -3051,7 +3235,11 @@ const Figura = ((T, Coach, Cancion, Temas) => {
   const capas = () => T.nombreCapas(est.genre), rellenos = () => (est.genre === 'clasica' ? ['Respiros', 'Resp.', 'Respirar entre partes'] : ['Rellenos', 'Rell.', 'Rellenos entre partes']);
   const hayCancion = () => !!can && can.orden.length > 0, enCancion = () => ui.cancion && hayCancion(), viendo = () => est.mode === 'cancion', parte = (r = can.rol) => K.nombre(est.genre, r);
 
-  const paquete = () => ({ t: Date.now(), migrado, est, can, ui, propios, presets, activo, vistos: [...vistos], borrados: [...borrados], vistosDe });
+  let guia = Guia.sanear(null), previo = null;                                     // la lección y el paso en que vas, y lo que tenías antes de practicar
+  // Cuántas veces ha pasado cada cosa: así la guía sabe que hiciste lo que pide el paso, vengas de donde vengas
+  const sucesos = { genero: 0, acorde: 0, color: 0, inv: 0, prog: 0, nota: 0, silencio: 0, grabada: 0, golpe: 0, solo: 0, deshacer: 0, sugerencia: 0, desde: 0, guardado: 0, midi: 0 };
+
+  const paquete = () => ({ t: Date.now(), migrado, est, can, ui, guia, previo, propios, presets, activo, vistos: [...vistos], borrados: [...borrados], vistosDe });
   let tGuarda = 0;
   function guardar() { clearTimeout(tGuarda); tGuarda = setTimeout(guardarYa, 300); }
   function guardarYa() { clearTimeout(tGuarda); return Guardado.sesion(paquete()); }
@@ -3067,6 +3255,7 @@ const Figura = ((T, Coach, Cancion, Temas) => {
     activo = presets.some(p => p.id === d.activo) ? d.activo : null;
     for (const [de, a] of [[d.vistos, vistos], [d.borrados, borrados]]) if (Array.isArray(de)) de.forEach(k => a.add(String(k)));
     vistosDe = typeof d.vistosDe === 'string' ? d.vistosDe : ''; migrado = d.migrado === true;
+    guia = Guia.sanear(d.guia); const v = d.previo; if (v && typeof v === 'object' && v.musica) { const musica = B.sanearMusica(v.musica); previo = { musica, cancion: B.sanearCancion(v.cancion, musica), enCancion: v.enCancion === true, activo: typeof v.activo === 'string' ? v.activo : null, tema: String(v.tema || 'auto'), mezcla: Array.isArray(v.mezcla) && v.mezcla.length === 4 ? v.mezcla.map(x => lim(+x || 0, 0, 1)) : ui.mezcla.slice(), mudas: [0, 1, 2, 3].map(i => Array.isArray(v.mudas) && v.mudas[i] === true), cierre: String(v.cierre || '') }; }
   }
 
   /* ── Sonido ─────────────────────────────────────────────── */
@@ -3107,6 +3296,7 @@ const Figura = ((T, Coach, Cancion, Temas) => {
     const antes = foto(), canAntes = can, total = coach ? coach.total : null, totalC = notaC ? notaC.total : null, t = performance.now();
     Object.assign(est, parche);
     if (MUSICA.every(k => String(est[k]) === String(antes[k])) && (cancion === undefined || (K.firma(cancion) === K.firma(can) && (cancion && cancion.rol) === (can && can.rol)))) return false;
+    sucesos.color += est.ext !== antes.ext; sucesos.inv += est.inv !== antes.inv; sucesos.prog += 'prog' in parche;
     if (cancion !== undefined) can = cancion; else if (can) can = solo ? K.guardarParte(can, est) : K.propagar(can, antes, est);
     if (!(junta && junta === grupo && t - tGrupo < 900)) { pasado.push({ m: antes, can: canAntes, con }); if (pasado.length > 200) pasado.shift(); }
     grupo = junta; tGrupo = t; futuro.length = 0; cur = lim(cur, 0, Math.max(0, can ? can.orden.length - 1 : 0));
@@ -3120,7 +3310,7 @@ const Figura = ((T, Coach, Cancion, Temas) => {
   const lleva = todo => ({ activo, cancion: ui.cancion, ...(todo && { tema: ui.tema, mezcla: ui.mezcla.slice() }) });
   function volver(de, a) {
     if (!de.length) return avisar('Deshacer', 'Nada más');
-    const x = de.pop(); a.push({ m: foto(), can, con: x.con && lleva(!!x.con.tema) }); Object.assign(est, x.m); can = x.can; cur = lim(cur, 0, Math.max(0, can ? can.orden.length - 1 : 0)); grupo = ''; const t = coach.total, tC = notaC ? notaC.total : null;
+    if (de === pasado) sucesos.deshacer++; const x = de.pop(); a.push({ m: foto(), can, con: x.con && lleva(!!x.con.tema) }); Object.assign(est, x.m); can = x.can; cur = lim(cur, 0, Math.max(0, can ? can.orden.length - 1 : 0)); grupo = ''; const t = coach.total, tC = notaC ? notaC.total : null;
     if (x.con) { activo = presets.some(p => p.id === x.con.activo) ? x.con.activo : null; ui.cancion = x.con.cancion; if (x.con.tema) { ui.tema = x.con.tema; ui.mezcla = x.con.mezcla.slice(); } } calcular(); delta = coach.total - t; deltaC = notaC && tC !== null ? notaC.total - tC : null; alMotor(); guardar(); pintar(); return true;
   }
   const deshacer = () => volver(pasado, futuro) && avisar('Deshacer', 'Listo');
@@ -3137,7 +3327,7 @@ const Figura = ((T, Coach, Cancion, Temas) => {
   const acorde = d => T.acordeDe(est, d);
   const nota = g => T.deletrear(est.key, est.scale)[g].nombre;
   function cargarGenero(i) {
-    const g = LG[i]; if (!g) return;
+    const g = LG[i]; if (!g) return; sucesos.genero++;
     audio(); const con = lleva(false); ui.cancion = false; ui.mudasFila = [false, false, false, false]; if (viendo()) est.mode = modoPrevio = modoEdita;
     cambiar({ ...T.preset(g) }, { silencioso: true, con, cancion: null }); alMotor(); activo = null; avisar('Script preset', GENEROS[g].nombre); pintar();
   }
@@ -3154,24 +3344,24 @@ const Figura = ((T, Coach, Cancion, Temas) => {
   function pasoGrabado() { const x = motor.pasoCercano(), U = x.u >= 0 && motor.plan ? motor.plan[x.u] : null; if (U && can && can.secc[U.rol]) elegirParte(U.rol); return T.pasoFrase(est, x.abs); }
   function pulsarGrado(d, vel = 100) {
     const m = audio(), graba = rec && suena();
-    if (est.mode === 'melodia') {
-      const i = graba ? pasoGrabado() : est.melSel, x = est.melody.slice(); x[i] = d;
+    if (graba) sucesos.grabada++; if (est.mode === 'melodia') {
+      sucesos.nota++; const i = graba ? pasoGrabado() : est.melSel, x = est.melody.slice(); x[i] = d;
       cambiar({ melody: x, ...prende(3) }); if (!graba) est.melSel = (i + 1) % 16; m && m.probarNota(est, d, lim(.62 + (vel - 32) / 95 * .36, .55, 1));
       const e = Coach.encuentro(est, i, d); avisar(`Paso ${i + 1}`, `${nota(d)}  ${e.dentro ? 'del acorde' : e.choque ? 'choca' : 'de paso'}`);
     } else if (est.mode === 'armonia') {
-      const i = graba ? pasoGrabado() : est.sel, n = shift && !graba ? 4 : 1, x = est.steps.slice();
+      sucesos.acorde++; const i = graba ? pasoGrabado() : est.sel, n = shift && !graba ? 4 : 1, x = est.steps.slice();
       for (let k = 0; k < n && i + k < 16; k++) x[i + k] = d;
       cambiar({ steps: x, ...prende(2) }); if (!graba) est.sel = (i + n) % 16; m && m.probarAcorde(est, d); avisar(`${acorde(d).romano}  ${T.NOMBRE_FUNCION[acorde(d).funcion]}`, acorde(d).nombre);
     } else if (m) { m.probarAcorde(est, d); avisar(acorde(d).romano, acorde(d).nombre); }
     pintar();
   }
   function silencio() {
-    if (est.mode === 'melodia') { const x = est.melody.slice(); x[est.melSel] = -1; cambiar({ melody: x }); avisar(`Paso ${est.melSel + 1}`, 'Silencio'); est.melSel = (est.melSel + 1) % 16; }
+    if (est.mode === 'melodia') { sucesos.silencio++; const x = est.melody.slice(); x[est.melSel] = -1; cambiar({ melody: x }); avisar(`Paso ${est.melSel + 1}`, 'Silencio'); est.melSel = (est.melSel + 1) % 16; }
     else if (est.mode === 'armonia') { const x = est.steps.slice(), d = x[(est.sel + 15) % 16]; x[est.sel] = d; cambiar({ steps: x }); avisar('Ligar', `${acorde(d).romano}  ${acorde(d).base}`); est.sel = (est.sel + 1) % 16; }
     pintar();
   }
   function golpe(f, i, valor) {
-    const v = valor ?? (est.drums[f][i] === '1' ? '0' : '1'); if (est.drums[f][i] === v) return;
+    const v = valor ?? (est.drums[f][i] === '1' ? '0' : '1'); if (est.drums[f][i] === v) return; sucesos.golpe++;
     const d = est.drums.slice(); d[f] = d[f].slice(0, i) + v + d[f].slice(i + 1);
     const m = audio(); cambiar({ drums: d, ...(v === '1' && prende(0)) }, { junta: valor === undefined ? '' : 'pinta' }); if (v === '1' && m && !suena()) m.probarGolpe(f, est);
     avisar(T.nombreFilas(est.genre)[f], `${v === '1' ? 'Paso' : 'Quita'} ${i + 1}`); pintar();
@@ -3184,7 +3374,7 @@ const Figura = ((T, Coach, Cancion, Temas) => {
     if (!area && viendo()) return aplicarCancion();
     const s = area ? Coach.sugerir(est, area, opcionesParte()) : sug;
     if (!s) { avisar(area ? Coach.NOMBRE_AREA[area] : 'Coach', area ? (coach.area[area] === null ? 'No va aquí' : 'Está bien') : 'Nada urgente'); return; }
-    const antes = coach.total; cambiar(s.cambio);
+    sucesos.sugerencia++; const antes = coach.total; cambiar(s.cambio);
     if (EDITAN.includes(est.mode) && s.modo && (s.modo === 'ritmo') !== (est.mode === 'ritmo')) est.mode = modoPrevio = modoEdita = s.modo;
     if (s.modo === 'melodia') est.melSel = s.pads[0] - 48; if (s.modo === 'armonia') est.sel = s.pads[0] - 32;
     avisar(`Coach  ${antes} → ${coach.total}`, s.corto, null, 2200); pintar(); if (EDITAN.includes(est.mode)) destello(s.pads);
@@ -3239,13 +3429,14 @@ const Figura = ((T, Coach, Cancion, Temas) => {
     if (shift) { const G = K.grupos(can.orden), k = G.findIndex(x => x.ini === bloqueDe(cur).ini); cur = G[T.mod(k + d, G.length)].ini; } else cur = T.mod(cur + d, n);
     elegirParte(can.orden[cur]); avisar(`Compás ${compas(cur)} de ${n * K.UNIDAD}`, parte()); pintar();
   }
-  function tocarDesde(j) { if (!hayCancion()) return tocar(); cur = lim(j, 0, can.orden.length - 1); elegirParte(can.orden[cur]); ui.cancion = true; tocar(cur); avisar(`Desde el compás ${compas(cur)}`, parte()); pintar(); }
+  function tocarDesde(j) { if (!hayCancion()) return tocar(); sucesos.desde++; cur = lim(j, 0, can.orden.length - 1); elegirParte(can.orden[cur]); ui.cancion = true; tocar(cur); avisar(`Desde el compás ${compas(cur)}`, parte()); pintar(); }
   function aplicarCancion() {
-    const s = sugerirCancion(); if (!s) return avisar('Coach', 'Nada urgente'); if (s.forma) return armarForma(s.forma);
+    const s = sugerirCancion(); if (!s) return avisar('Coach', 'Nada urgente'); sucesos.sugerencia++; if (s.forma) return armarForma(s.forma);
     const antes = notaC.total; holgura(); conCancion({ ...s.can, rol: s.rol || s.can.rol }, s.n ? { mueve: [s.i, s.n] } : {}); const i = s.n ? s.i : can.orden.indexOf(can.rol); if (i >= 0) cur = i;
     avisar(`Coach  ${antes} → ${notaC.total}`, s.corto, null, 2200); pintar(); destello(s.n ? Array.from({ length: s.n }, (_, k) => 16 + i + k) : [K.ROLES.indexOf(can.rol), ...can.orden.flatMap((r, k) => (r === can.rol ? [16 + k] : []))]);
   }
-  function vaciarCancion() { if (!can) return avisar('Canción', 'No hay'); const base = can.secc[K.principal(est.genre)] || can.secc[can.rol]; cambiar(K.seccion(base), { cancion: null }); cur = 0; avisar('Canción vacía', 'Queda tu loop', null, 1800); pintar(); }
+  function soloElLoop() { cambiar(K.seccion(can.secc[K.principal(est.genre)] || can.secc[can.rol]), { cancion: null }); cur = 0; }
+  function vaciarCancion() { if (!can) return avisar('Canción', 'No hay'); soloElLoop(); avisar('Canción vacía', 'Queda tu loop', null, 1800); pintar(); }
   function padCancion(i) {
     if (i < 8) return padParte(K.ROLES[i]); if (i < 15) return armarForma(LF[i - 8]); if (i === 15) return ponerRellenos();
     if (!shift) { audio(); return pintarLinea(i - 16); }
@@ -3259,7 +3450,8 @@ const Figura = ((T, Coach, Cancion, Temas) => {
     if (que !== 'armonia' && que !== 'melodia') p.drums = Array(4).fill('0'.repeat(16));
     est.sel = est.melSel = 0; if (todo) { ui.cancion = false; if (viendo()) est.mode = modoPrevio = modoEdita; } cambiar(p, todo ? { cancion: null } : {}); avisar(can ? parte() : 'Empezar de cero', que === 'melodia' ? 'Melodía' : que === 'ritmo' ? 'Ritmo' : que === 'armonia' ? 'Armonía' : can ? 'Vacía' : 'Todo'); pintar();
   }
-  function perilla(n, d) {
+  const perilla = (n, d) => tocaste('perilla', 'perilla', () => girarPerilla(n, d));
+  function girarPerilla(n, d) {
     if (ui.banco === 'mezcla') { ui.mezcla[n] = lim(ui.mezcla[n] + d, 0, 1); alMotor(); guardar(); }
     else { const k = ui.banco, x = est[k].slice(); x[n] = lim(x[n] + d, 0, 1); cambiar({ [k]: x }, { junta: k + n + shift, silencioso: true }); }
     verPerilla(n); pintar();
@@ -3272,7 +3464,8 @@ const Figura = ((T, Coach, Cancion, Temas) => {
   const listaTemas = () => ['auto', ...Object.keys(Temas.PRESETS), ...propios.map(t => t.id)];
   const nombreTema = id => (id === 'auto' ? 'Del género' : (Temas.PRESETS[id] || propios.find(t => t.id === id) || { nombre: 'Del género' }).nombre);
   function verParam() { avisar(PARAM[param] + (can && param < 2 && shift ? `, solo ${K.corto(est.genre, can.rol)}` : ''), [T.nombreTonica(est.key, est.scale), ESCALAS[est.scale].nombre, est.bpm + ' BPM', nombreTema(ui.tema)][param]); }
-  function girarSelect(d) {
+  const girarSelect = d => tocaste('select', 'giro', () => cambiarParam(d));
+  function cambiarParam(d) {
     const s = Math.sign(d);
     if (param === 0) cambiar({ key: T.mod(est.key + s, 12) }, { junta: 'key' + shift });
     else if (param === 1) cambiar({ scale: LS[T.mod(LS.indexOf(est.scale) + s, 8)] }, { junta: 'scale' + shift });
@@ -3287,14 +3480,15 @@ const Figura = ((T, Coach, Cancion, Temas) => {
   // Las capas son de cada parte: así la intro puede entrar sin batería
   function capa(f, si = !est.capas[f]) { cambiar({ capas: est.capas.map((v, i) => (i === f ? si : v)) }, { junta: 'capas' }); }
   function muda(f) {
-    if (est.mode === 'coach') return aplicarSugerencia(AREA_FILA[f]);
+    if (est.mode === 'coach') return aplicarSugerencia(AREA_FILA[f]); sucesos.solo++;
     if (est.mode === 'ritmo') { ui.mudasFila[f] = !ui.mudasFila[f]; alMotor(); avisar(T.nombreFilas(est.genre)[f], ui.mudasFila[f] ? 'En silencio' : 'Suena'); }
     else { capa(f); avisar(can ? `${parte()}: ${capas()[f].toLowerCase()}` : capas()[f], est.capas[f] ? 'Suena' : 'En silencio'); }
     pintar();
   }
 
   // Los 20 botones y el SELECT, iguales para la Fire dibujada y la física
-  function boton(id, abajo) {
+  const boton = (id, abajo) => (abajo && id !== 'shift' ? tocaste('boton', id, () => presionar(id, abajo)) : presionar(id, abajo));
+  function presionar(id, abajo) {
     if (id === 'shift') { shift = abajo; pintar(); return; }
     if (!abajo) return;
     ({
@@ -3306,10 +3500,11 @@ const Figura = ((T, Coach, Cancion, Temas) => {
       arriba: () => compases(1), abajo: () => compases(-1), izq: () => mover(-1), der: () => mover(1),
       modo: () => { ui.banco = BANCOS[(BANCOS.indexOf(ui.banco) + 1) % 3]; avisar('Perillas', { macros: 'Macros', mezcla: 'Mezcla', toque: 'Toque' }[ui.banco]); pintar(); },
       solo1: () => muda(0), solo2: () => muda(1), solo3: () => muda(2), solo4: () => muda(3),
-      select: () => { param = (param + 1) % PARAM.length; verParam(); pintar(); },
+      select: () => { if (guia.activa && conListo()) return listo(); param = (param + 1) % PARAM.length; verParam(); pintar(); },
     })[id]?.();
   }
-  function pad(i, vel) {
+  const pad = (i, vel) => tocaste('pad', i, () => tocarPad(i, vel));
+  function tocarPad(i, vel) {
     const f = i >> 4, c = i & 15;
     if (est.mode === 'ritmo') return golpe(f, c);
     if (est.mode === 'coach') return aplicarSugerencia(AREA_FILA[f]);
@@ -3338,7 +3533,7 @@ const Figura = ((T, Coach, Cancion, Temas) => {
     return { ...base, mod: Date.now(), musica: foto(), cancion: can && JSON.parse(JSON.stringify(can)), tema: propio || Temas.PRESETS[ui.tema] ? ui.tema : 'auto', temaPropio: propio ? { ...propio } : null, mezcla: ui.mezcla.slice(), puntaje: (notaC || coach).total };
   }
   function ponerPreset(p) {
-    presets = [...presets.filter(x => x.id !== p.id && x.lugar !== p.lugar), p].sort((a, b) => a.lugar - b.lugar); activo = p.id; confirma.i = -1;
+    presets = [...presets.filter(x => x.id !== p.id && x.lugar !== p.lugar), p].sort((a, b) => a.lugar - b.lugar); activo = p.id; confirma.i = -1; sucesos.guardado++;
     const respaldo = guardarYa(); anotar('preset-' + p.id, p).then(si => { if (!si && !respaldo && !cuenta.lista) decir('No se pudo guardar en este navegador. Exporta tus presets para no perderlos.'); });
     avisar('Guardado', p.nombre, null, 1800); pintar(); destelloPreset(p.lugar);
   }
@@ -3406,7 +3601,7 @@ const Figura = ((T, Coach, Cancion, Temas) => {
   async function bajarMidi() {
     holgura(); const op = opcionesMidi(), e = op.plan ? op.plan[0].e : est; if (!Midi.pistas(e, op).pistas.length) { avisar('MIDI', 'No hay notas'); return decir('No hay nada que exportar: todas las pistas están vacías o en silencio.'); }
     const p = elActivo(), que = !can ? '' : op.plan ? ', cancion' : `, ${Midi.ascii(parte())}`, nombre = p ? `${Midi.ascii(p.nombre).replace(/&/g, 'and').replace(/[^\w .-]/g, '').trim() || 'Preset'}${can && !op.plan ? que : ''} ${est.bpm} BPM` : Midi.nombreArchivo(e, que), datos = Midi.archivo(e, op);
-    if (await (publicada ? bajar(nombre + '.zip', Midi.zip(nombre + '.mid', datos), 'application/zip') : bajar(nombre + '.mid', datos, 'audio/midi'))) avisar('MIDI', 'Descargado', null, 1600);
+    if (await (publicada ? bajar(nombre + '.zip', Midi.zip(nombre + '.mid', datos), 'application/zip') : bajar(nombre + '.mid', datos, 'audio/midi'))) { sucesos.midi++; avisar('MIDI', 'Descargado', null, 1600); guiar(); }
   }
   const exportarPresets = () => bajar('Fire Coach presets.json', B.empacar(presets, propios), 'application/json');
   async function importarPresets(archivo) {
@@ -3515,7 +3710,7 @@ const Figura = ((T, Coach, Cancion, Temas) => {
     }
     const mel = modo === 'melodia', actual = est.steps[mel ? est.melSel : est.sel], sonando = iF >= 0 ? est.steps[iF] : -1;
     for (let d = 0; d < 7; d++) {
-      const a = acorde(d), en = mel && Coach.encuentro(est, est.melSel, d).dentro;
+      const a = acorde(d), en = mel && Coach.encuentro(est, rec && iF >= 0 ? iF : est.melSel, d).dentro;                        // al grabar, las del acorde que está sonando
       pon(d, tema.grados[d], mel ? (en ? 1 : .24) : d === (iF >= 0 ? sonando : actual) ? 1 : .72, mel ? nota(d) : a.romano, `Grado ${d + 1}: ${mel ? nota(d) + (en ? ', nota del acorde' : ', nota de paso') : a.romano + ', ' + a.nombre}`);
     }
     pon(7, NEUTRO, .3, mel ? 'Sil.' : 'Ligar', mel ? 'Silencio' : 'Ligar: alarga el acorde anterior');
@@ -3548,17 +3743,17 @@ const Figura = ((T, Coach, Cancion, Temas) => {
   }
   let pasoPintado = -2; const llave = A => (A.abs < 0 ? -1 : (A.u + 1) * 64 + A.k % 64);
   function pintarPads(A, forzar) {
-    const m = mapa(A.aqui ? A.abs : -1, A.u, A.k), marca = sug && EDITAN.includes(est.mode) && (sug.modo === 'ritmo') === (est.mode === 'ritmo') ? sug.pads : [];
+    const m = mapa(A.aqui ? A.abs : -1, A.u, A.k), marca = !guia.activa && sug && EDITAN.includes(est.mode) && (sug.modo === 'ritmo') === (est.mode === 'ritmo') ? sug.pads : [], sigue = marcas.pads;
     m.forEach((x, i) => {
       const cab = x.h ? 1 : 0, col = cab ? { b: tema.claro ? '#1a1714' : '#ffffff', f: tema.claro ? '#ffffff' : '#0a0a0c' } : colorPad(x.c, x.n);
-      const cls = (x.n > .55 && !cab ? 'prende ' : '') + (x.s ? 'sel ' : '') + (marca.includes(i) ? 'sug' : ''), id = col.b + col.f + x.t + cls + x.a + x.on;
+      const cls = (x.n > .55 && !cab ? 'prende ' : '') + (x.s ? 'sel ' : '') + (marca.includes(i) ? 'sug' : sigue.includes(i) ? 'guia' : ''), id = col.b + col.f + x.t + cls + x.a + x.on;
       if (!forzar && viejos[i] === id) return;
       viejos[i] = id; const e = padsDom[i];
       e.style.setProperty('--b', col.b); e.style.setProperty('--f', col.f); if (e.textContent !== x.t) e.textContent = x.t;
       e.className = 'pad ' + cls + (nuevos.includes(i) && performance.now() < brillaHasta ? ' nuevo' : ''); e.setAttribute('aria-label', x.a || 'Sin función'); e.title = est.mode === 'presets' || est.mode === 'cancion' || i < 32 && est.mode !== 'ritmo' ? x.a : '';
       if (x.on === undefined) e.removeAttribute('aria-pressed'); else e.setAttribute('aria-pressed', x.on);
     });
-    if (fire.lista) { const tic = Math.floor(performance.now() / 320) % 2; fire.pads(m.map(x => led(x, tic))); }
+    if (fire.lista) { const tic = Math.floor(performance.now() / 320) % 2; fire.pads(m.map((x, i) => { if (!guia.activa) return led(x, tic); const v = led(x, !sigue.includes(i)); return tic && sigue.includes(i) ? (v === 0x7f7f7f ? 0 : 0x7f7f7f) : v; })); }
   }
 
   const pantalla = new Oled.Pantalla();
@@ -3570,7 +3765,7 @@ const Figura = ((T, Coach, Cancion, Temas) => {
       if (P.ancho(v, 2) <= 128) P.ajustar(v, 0, alto, 128, 3);
       else if (k > 0 && P.ancho(a, 2) <= 128 && P.ancho(b, 2) <= 128) { P.texto(a, 0, 19, 2); P.texto(b, 0, 39, 2); } else P.parrafo(v, 0, alto, 128, 3, 11);
       if (aviso.barra !== null) { P.marco(0, 52, 128, 10); P.rect(2, 54, Math.round(aviso.barra * 124), 6); }
-    } else {
+    } else if (guia.activa) { aviso = null; oledGuia(P); } else {
       aviso = null;
       // Con canción, arriba va el nombre de la parte; si no, la tonalidad completa
       const tono = T.nombreTono(est.key, est.scale); if (can) { P.texto(parte(), 0, 0); P.texto(`${T.nombreTonica(est.key, est.scale)}${ESCALAS[est.scale].int[2] === 3 ? 'm' : ''}  ${est.bpm}`, 128, 0, 1, 1); } else { P.texto(tono, 0, 0); P.texto(est.bpm, 128, 0, 1, 1); } P.rect(0, 10, 128, 1);
@@ -3654,18 +3849,18 @@ const Figura = ((T, Coach, Cancion, Temas) => {
     }
     for (const id in botDom) {
       if (!/^solo/.test(id)) { if (id in L) { botDom[id].classList.toggle('on', L[id]); pulsa(botDom[id], !!L[id]); } }
-      if (fire.lista && id !== 'modo' && !/^solo/.test(id)) fire.luz(id, alterna(id) ? 2 : id === 'browser' ? (hay || L.browser ? 2 : 0) : id === 'alt' ? (pasado.length ? 1 : 0) : id === 'stop' ? (s ? 2 : 1) : id in L ? (L[id] ? 2 : 1) : 1);
+      if (fire.lista && id !== 'modo' && !/^solo/.test(id) && !marcas.b.includes(id)) fire.luz(id, alterna(id) ? 2 : id === 'browser' ? (hay || L.browser ? 2 : 0) : id === 'alt' ? (pasado.length ? 1 : 0) : id === 'stop' ? (s ? 2 : 1) : id in L ? (L[id] ? 2 : 1) : 1);
     }
     for (let f = 0; f < 4; f++) {
       const e = botDom['solo' + (f + 1)], m = !co && mud[f]; e.firstChild.textContent = filas[f]; e.classList.toggle('muda', m); e.setAttribute('aria-label', co ? `Aplicar sugerencia de ${filas[f]}` : `${filas[f]}: ${m ? 'en silencio' : 'suena'}`); pulsa(e, !m);
-      if (fire.lista) { fire.luz('solo' + (f + 1), m ? 0 : 1); fire.fila(f, m ? 3 : 4); }
+      if (fire.lista) { if (!marcas.b.includes('solo' + (f + 1))) fire.luz('solo' + (f + 1), m ? 0 : 1); fire.fila(f, m ? 3 : 4); }
     }
-    if (fire.lista) fire.bancos({ macros: 1, mezcla: 2, toque: 4 }[ui.banco]);
+    if (fire.lista && !marcas.b.includes('modo')) fire.bancos({ macros: 1, mezcla: 2, toque: 4 }[ui.banco]);
   }
 
   let huella = '';
   function pintar() {
-    const nuevoTema = calcularTema(), A = ahora();
+    const nuevoTema = calcularTema(), A = ahora(); guiar();
     pintarPads(A, nuevoTema); pintarOled(A); luces(); pintarTeclas(A); pasoPintado = llave(A);
     perDom.forEach((p, n) => { const v = valorPerilla(n), r = Math.round(v * 100); p.giro.style.setProperty('--v', v); p.nom.textContent = nombrePerilla(n); p.val.textContent = r; p.e.setAttribute('aria-valuenow', r); p.e.setAttribute('aria-label', nombrePerilla(n)); });
     [...bancoDom.children].forEach((e, i) => e.classList.toggle('on', BANCOS[i] === ui.banco));
@@ -3699,7 +3894,7 @@ const Figura = ((T, Coach, Cancion, Temas) => {
       e.innerHTML = mel ? `<b>${nota(d)}</b><strong>Grado ${d + 1}</strong><span></span><span>${en.dentro ? 'Nota del acorde' : en.choque ? `Choca con ${en.choque.contra}` : 'Nota de paso'}</span>`
         : `<b>${a.romano}</b><strong>${a.nombre}</strong><span>${a.notas.join(' ')}</span><span>${T.NOMBRE_FUNCION[a.funcion]}</span>`;
     });
-    if (!$('panel-temas').hidden) pintarTemas(); if (!$('panel-presets').hidden) pintarPresets(); if (!$('panel-midi').hidden) { if (todaEnMidi()) { clearTimeout(tMidi); tMidi = setTimeout(pintarMidi, 140); } else pintarMidi(); }
+    if (!$('panel-guia').hidden) pintarLecciones(); if (!$('panel-temas').hidden) pintarTemas(); if (!$('panel-presets').hidden) pintarPresets(); if (!$('panel-midi').hidden) { if (todaEnMidi()) { clearTimeout(tMidi); tMidi = setTimeout(pintarMidi, 140); } else pintarMidi(); }
   }
   let tMidi = 0, hFrase = '', hCancion = '';
   // La frase por dentro: solo se vuelve a dibujar si cambió lo que muestra
@@ -3889,7 +4084,7 @@ const Figura = ((T, Coach, Cancion, Temas) => {
     pintar();
   }
   // Un panel abierto a la vez
-  const PANELES = { temas: pintarTemas, presets: pintarPresets, midi: pintarMidi };
+  const PANELES = { guia: pintarLecciones, temas: pintarTemas, presets: pintarPresets, midi: pintarMidi };
   function abrirPanel(cual) {
     for (const k in PANELES) { const p = $('panel-' + k), abre = k === cual && p.hidden; p.hidden = !abre; $('ver-' + k).setAttribute('aria-expanded', abre); if (abre) PANELES[k](true); }
     if ($('panel-temas').hidden && borrador) { borrador = null; $('editor').hidden = true; } pintar();
@@ -3944,18 +4139,108 @@ const Figura = ((T, Coach, Cancion, Temas) => {
     if (publicada) { window.claude.use('downloads').then(d => { descargas = d; }).catch(() => {}); cuenta.abrir().then(notaPresets).catch(() => {}); }
   }
 
+  /* ── Guía: lecciones que se hacen tocando ───────────────── */
+  const NADA = { pads: [], b: [], k: [], sel: false, el: null, o: '', van: 0 };
+  let marcas = NADA, gAntes = null, gDesde = 0, gHecho = 0, gTarde = false, serie = 0, tToque = 0, deFire = false, hGuia = '', hLecciones = '';
+  const leccion = () => (guia.lec ? Guia.leccion(guia.lec) : null), pasosDe = l => Guia.pasos(l, publicada), pasoActual = () => (guia.activa && pasosDe(leccion())[guia.paso]) || null, proxima = () => Guia.LECCIONES[Guia.IDS.indexOf(guia.lec) + 1] || null;
+  // Cómo está la app, en lo que a la guía le importa
+  const contexto = () => ({ ...foto(), color: LE.indexOf(est.ext), tema: ui.tema, delAcorde: [0, 1, 2, 3, 4, 5, 6].filter(d => Coach.encuentro(est, est.melSel, d).dentro), modo: est.mode, sel: est.sel, banco: ui.banco, param, suena: suena(), tocaCancion: suena() && !!motor.plan, rec, shift, cancion: ui.cancion, orden: can ? can.orden : [], partes: can ? K.ROLES.flatMap((r, i) => (can.secc[r] ? [i] : [])) : [], parte: can ? K.ROLES.indexOf(can.rol) : -1,
+    total: coach.total, sug: !!sug, tension: coach.ten.pasos, libre: B.libre(presets), conectada: fire.lista, panel: Object.keys(PANELES).find(k => !$('panel-' + k).hidden) || '', s: { ...sucesos } });
+  // Pads, botones y perillas avisan aquí, vengan de la pantalla o de la Fire
+  function tocaste(t, id, fn) {
+    if (!guia.activa) return fn();
+    if (gHecho && !((pasoActual() || {}).juega || []).includes(id)) entrar(guia.paso + 1);      // ya vas en lo siguiente: no te hace esperar
+    const ev = { n: ++serie, t, id, shift, fisico: deFire }; tToque = performance.now(); fn(); guiar(ev); pintarOled();
+  }
+  // Después de cada toque y de cada cambio: ¿ya se hizo lo que pide el paso?
+  function guiar(ev) {
+    if (!guia.activa || !gAntes) return; const p = pasoActual(), c = contexto(), e = ev && ev.n > gDesde ? ev : null;
+    if (p && p.h && !gHecho && (e || !gTarde) && p.h(c, gAntes, e)) gHecho = tToque = performance.now();
+    senalar(c);
+  }
+  // Qué se enciende: lo del paso o, si la app está en otro lado, cómo llegar
+  function senalar(c = contexto()) {
+    const p = gHecho ? null : pasoActual(), falta = p && p.llega && p.llega(c), x = falta || (p && p.m ? p.m(c, gAntes) : {}), antes = marcas.el, b = (x.b || []).filter(id => !(id === 'shift' && c.shift));
+    const m = { pads: x.pads || [], b, k: x.k || [], sel: !!x.sel, el: x.el || null, o: x.o || '', van: p && p.van ? c.s[p.van[0]] - gAntes.s[p.van[0]] : 0 }, cambio = JSON.stringify(m) !== JSON.stringify(marcas); marcas = m;
+    for (const id in botDom) botDom[id].classList.toggle('guia', b.includes(id)); perDom.forEach((q, n) => q.e.classList.toggle('guia', marcas.k.includes(n))); selDom.e.classList.toggle('guia', marcas.sel);
+    if (antes !== marcas.el) for (const [q, si] of [[antes, false], [marcas.el, true]]) if (q) document.querySelector(q).classList.toggle('guia', si);
+    if (cambio) { luces(); pintarPads(ahora()); aLaVista(); } pintarGuia();
+  }
+  // En pantallas angostas la Fire se desliza de lado: trae a la vista lo que sigue
+  function aLaVista() {
+    const F = $('fire'), caja = F.parentElement, e = padsDom[marcas.pads[0]] || botDom[marcas.b[0]] || (marcas.k.length ? perDom[marcas.k[0]].e : marcas.sel ? selDom.e : null); if (!e || caja.scrollWidth <= caja.clientWidth + 1) return;
+    const a = e.getBoundingClientRect(), b = caja.getBoundingClientRect(); if (a.left < b.left + 8 || a.right > b.right - 8) caja.scrollTo({ left: caja.scrollLeft + a.left - b.left - (b.width - a.width) / 2, behavior: 'smooth' });
+  }
+  // Entra a un paso. Lo que ya está hecho no se vuelve a pedir, salvo que regreses a propósito
+  function entrar(n) {
+    const atras = n < guia.paso, P = pasosDe(leccion()); guia.paso = lim(n, 0, P.length); gHecho = 0; gTarde = false; gDesde = serie; gAntes = contexto();
+    for (let p; (p = pasoActual()) && p.h && p.h(gAntes, gAntes, null);) { if (atras) { gTarde = true; break; } guia.paso++; }
+    if (guia.paso >= P.length && !guia.hechas.includes(guia.lec)) guia.hechas = [...guia.hechas, guia.lec];
+    guardar(); senalar(); pintarOled(); if (!$('panel-guia').hidden) pintarLecciones();
+  }
+  const conListo = () => { const p = pasoActual(); return !p || (!!p.listo && !marcas.o); };
+  const listo = () => (pasoActual() ? entrar(guia.paso + 1) : proxima() ? practicar(proxima().id) : cerrarGuia());
+  // Practicar cambia tu loop, así que antes guarda aparte lo que tenías. Las lecciones de una frase dejan la canción a un lado
+  function practicar(id, n = 0) {
+    audio(); const f = firmaDe(foto(), can); if (!guia.activa && !(previo && previo.cierre === f)) previo = { musica: foto(), cancion: can, enCancion: ui.cancion, activo, tema: ui.tema, mezcla: ui.mezcla.slice(), mudas: ui.mudasFila.slice(), cierre: '' };
+    guia = { ...guia, activa: false }; rec = false; ui.mudasFila = [false, false, false, false];
+    if (can && ['loop', 'acordes', 'melodia', 'ritmo', 'coach'].includes(id)) { ui.cancion = false; if (viendo()) est.mode = modoPrevio = modoEdita; soloElLoop(); }
+    if (!$('panel-guia').hidden) abrirPanel('guia'); guia = { ...guia, lec: id, activa: true, paso: 0 }; aviso = null; entrar(n); pintar(); $('guia').focus({ preventScroll: true }); const y = $('guia').getBoundingClientRect(); if (y.top < 0 || y.bottom > innerHeight) $('guia').scrollIntoView({ block: 'nearest' });
+  }
+  const mioCambio = () => !!previo && firmaDe(previo.musica, previo.cancion) !== firmaDe(foto(), can);
+  function cerrarGuia() {
+    guia = { ...guia, activa: false }; gHecho = 0; gAntes = null; if (previo) previo.cierre = firmaDe(foto(), can); aviso = null; senalar(); guardar(); pintar();
+    if (mioCambio()) decir('Cerraste la guía. Puedes seguir con lo que hiciste aquí o regresar a lo que tenías antes.', { boton: 'Regresar a lo que tenía', fn: recuperarMio });
+  }
+  function recuperarMio() {
+    if (!previo) return; const x = JSON.parse(JSON.stringify(previo)), con = lleva(true); if (guia.activa) cerrarGuia(); previo = null; $('aviso').hidden = true; if (suena()) motor.parar();
+    ui.tema = x.tema; ui.mezcla = x.mezcla; ui.mudasFila = x.mudas; ui.cancion = x.enCancion; activo = presets.some(p => p.id === x.activo) ? x.activo : null; if (viendo() && !x.cancion) est.mode = modoPrevio = modoEdita;
+    cambiar(x.musica, { silencioso: true, con, cancion: x.cancion }); delta = deltaC = null; alMotor(); avisar('Guía', 'Regresó lo tuyo', null, 1800); guardar(); pintar(); if (!$('panel-guia').hidden) pintarLecciones(true);
+  }
+  function oledGuia(P) {
+    const l = leccion(), Q = pasosDe(l), p = Q[guia.paso], s = proxima(), pie = !p ? (s ? 'SELECT: empezarla' : 'SELECT: cerrar') : conListo() ? 'SELECT: listo' : marcas.van ? `Van ${marcas.van} de ${p.van[1]}` : '';
+    P.texto(p ? `Paso ${guia.paso + 1} de ${Q.length}` : 'Guía', 0, 0); P.texto(coach.total, 128, 0, 1, 1); P.rect(0, 10, 128, 1);
+    if (gHecho) P.texto('Bien', 0, 22, 3); else P.parrafo(p ? marcas.o || p.o : s ? `Listo. Sigue: ${s.titulo}` : 'Terminaste la guía', 0, 17, 128, pie ? 3 : 4, 11);
+    if (pie) { P.rect(0, 52, 128, 12); P.texto(pie, 64, 55, 1, .5, 0); }
+  }
+  // La tarjeta de la lección, junto a la Fire
+  function pintarGuia() {
+    $('guia').hidden = !guia.activa; if (!guia.activa) { hGuia = ''; return; }
+    const l = leccion(), P = pasosDe(l), n = guia.paso, p = P[n], s = proxima(), h = JSON.stringify([l.id, n, !!gHecho, marcas.o, marcas.van, fire.lista]); if (h === hGuia) return; hGuia = h;
+    $('g-titulo').textContent = l.titulo; $('g-num').textContent = gHecho ? 'Bien' : p ? `Paso ${n + 1} de ${P.length}${marcas.van ? `. Van ${marcas.van} de ${p.van[1]}` : ''}` : 'Terminada'; $('g-avance').innerHTML = P.map((_, i) => `<i class="${i < n || (i === n && gHecho) ? 'ya' : i === n ? 'va' : ''}"></i>`).join('');
+    $('g-falta').textContent = marcas.o; $('g-falta').hidden = !marcas.o; $('g-texto').innerHTML = p ? Guia.html(p.t) : s ? `Terminaste esta lección. La que sigue es <b>${s.titulo}</b>.` : 'Terminaste la guía. Ahora sí, a componer.';
+    const mas = p ? [p.d, !fire.lista && p.r].filter(Boolean).join(' ') : s ? s.para : ''; $('g-detalle').innerHTML = Guia.html(mas); $('g-detalle').hidden = !mas; $('guia').classList.toggle('bien', !!gHecho);
+    $('g-listo').hidden = !conListo(); $('g-listo').textContent = p ? 'Listo' : s ? `Seguir con ${s.titulo}` : 'Cerrar la guía'; $('g-saltar').hidden = conListo(); $('g-atras').disabled = !n;
+  }
+  function pintarLecciones(alAbrir) {
+    const h = JSON.stringify([guia, !!previo && mioCambio()]); if (alAbrir !== true && h === hLecciones) return; hLecciones = h;
+    const abiertas = [...$('lecciones').querySelectorAll('details[open]')].map(e => e.dataset.de), n = guia.hechas.length; $('g-cuantas').textContent = n ? `${n} de ${Guia.LECCIONES.length} hechas` : ''; $('g-mio').hidden = !mioCambio();
+    relleno($('lecciones'), Guia.LECCIONES.map((l, i) => {
+      const P = pasosDe(l), ya = guia.hechas.includes(l.id), va = guia.lec === l.id && guia.paso > 0 && guia.paso < P.length;
+      return `<li><h3>${i + 1}. ${l.titulo}</h3><p>${Guia.html(l.para)}</p><div class="g-fila"><button class="boton" data-lec="${l.id}" data-paso="${va ? guia.paso : 0}">${va ? `Seguir en el paso ${guia.paso + 1}` : ya ? 'Repetir' : 'Practicar'}</button>${ya ? '<span>Hecha</span>' : ''}</div><details data-de="${l.id}"${abiertas.includes(l.id) ? ' open' : ''}><summary>Leer ${P.length === 1 ? 'el paso' : `los ${P.length} pasos`}</summary><ol>${P.map(p => `<li>${Guia.html(p.t)}${p.d || p.r ? ` <span>${Guia.html([p.d, p.r].filter(Boolean).join(' '))}</span>` : ''}</li>`).join('')}</ol></details></li>`;
+    }).join(''));
+  }
+  function eventosGuia() {
+    $('lecciones').onclick = e => { const b = e.target.closest('[data-lec]'); if (b) practicar(b.dataset.lec, +b.dataset.paso); }; $('fallas').innerHTML = Guia.FALLAS.map(([q, r]) => `<div><dt>${q}</dt><dd>${Guia.html(r)}</dd></div>`).join('');
+    // Después de un clic, la barra espaciadora vuelve a ser PLAY
+    $('guia').onclick = e => { if (e.detail) $('guia').focus({ preventScroll: true }); };
+    $('g-listo').onclick = listo; $('g-saltar').onclick = () => entrar(guia.paso + 1); $('g-atras').onclick = () => entrar(guia.paso - 1); $('g-cerrar').onclick = cerrarGuia; $('g-lista').onclick = () => { if ($('panel-guia').hidden) abrirPanel('guia'); $('panel-guia').scrollIntoView({ block: 'nearest' }); }; $('g-mio').onclick = recuperarMio;
+    $('g-leer').onclick = () => { const l = [...$('lecciones').querySelectorAll('details')], abre = l.some(e => !e.open); l.forEach(e => { e.open = abre; }); };
+    $('lecciones').addEventListener('toggle', () => { $('g-leer').textContent = [...$('lecciones').querySelectorAll('details')].every(e => e.open) ? 'Cerrar todo' : 'Leer todo'; }, true);
+  }
+
   /* ── Fire física ────────────────────────────────────────── */
   // Una perilla girada rápido manda decenas de mensajes por segundo: se juntan para no recalcular con cada uno
   const giros = [0, 0, 0, 0]; let tGiro = 0;
   function soltarGiros() { if (!giros.some(Boolean)) return; giros.forEach((d, n) => { if (d) { giros[n] = 0; perilla(n, d); } }); tGiro = performance.now(); }
   const fire = new FireMidi.Fire({
     // Medido en una Fire real: un toque normal marca fuerza 32, uno fuerte ~115, y un giro natural suma de 20 a 35 unidades
-    alPad: (i, abajo, v) => { if (abajo) { soltarGiros(); pad(i, v); } }, alBoton: (id, abajo) => { soltarGiros(); boton(id, abajo); },
+    alPad: (i, abajo, v) => { if (abajo) { soltarGiros(); deFire = true; pad(i, v); deFire = false; } }, alBoton: (id, abajo) => { soltarGiros(); boton(id, abajo); },
     alPerilla: (n, d) => { giros[n] += d * .016; if (performance.now() - tGiro > 20) soltarGiros(); }, alSelect: d => { soltarGiros(); girarSelect(d); },
     alCambiar(si) {
       $('midi-suelta').hidden = !si; $('conectar').classList.toggle('si', si); $('conectar').lastChild.textContent = si ? 'Fire conectada' : 'Conectar Fire';
       if (si) { $('aviso').hidden = true; avisar('Fire Coach', 'Conectada', null, 1600); pintar(); }
-      else if (fire.quiere) decir('La Fire se desconectó. En cuanto la vuelvas a enchufar se conecta sola.');
+      else { if (fire.quiere) decir('La Fire se desconectó. En cuanto la vuelvas a enchufar se conecta sola.'); pintar(); }
     },
   });
   const FALLOS = {
@@ -3982,7 +4267,8 @@ const Figura = ((T, Coach, Cancion, Temas) => {
     if (k !== pasoPintado) { pasoPintado = k; pintarPads(A); pintarOled(A); pintarTeclas(A); }
     else if (aviso && t0 >= aviso.hasta) pintarOled(A);
     if ((confirma.i >= 0 || confirma.g >= 0) && t0 >= confirma.hasta) { confirma.i = confirma.g = -1; soltarShift(); pintarPads(A); }
-    if (fire.lista) { const t = Math.floor(t0 / 320); if (t !== ultimoTic) { ultimoTic = t; pintarPads(A); } fire.vaciar(); }
+    if (gHecho && t0 - tToque > (pasoActual() && pasoActual().juega ? 1400 : 750)) entrar(guia.paso + 1);
+    if (fire.lista) { const t = Math.floor(t0 / 320); if (t !== ultimoTic) { ultimoTic = t; pintarPads(A); for (const id of marcas.b) if (id === 'modo') fire.bancos(t % 2 ? 7 : { macros: 1, mezcla: 2, toque: 4 }[ui.banco]); else fire.luz(id, t % 2 ? 2 : 0); } fire.vaciar(); }
   }
 
   async function empezar(d) {
@@ -3990,7 +4276,7 @@ const Figura = ((T, Coach, Cancion, Temas) => {
     cargar(g.d); if (!VISTAS.includes(est.mode)) modoPrevio = est.mode; if (EDITAN.includes(est.mode)) modoEdita = est.mode; if (hayCancion()) cur = Math.max(0, can.orden.indexOf(can.rol));
     if (g.sembrar) Guardado.sembrar(paquete());
     addEventListener('pagehide', guardarYa); addEventListener('focus', alDia); document.addEventListener('visibilitychange', () => { if (!document.hidden) alDia(); });
-    calcular(); calcularTema(); construir(); eventosTemas(); eventosPresets(); pintar();
+    calcular(); calcularTema(); construir(); eventosTemas(); eventosPresets(); eventosGuia(); if (guia.activa) entrar(guia.paso); pintar();
     $('conectar').onclick = conectar; $('aviso').onclick = e => { const x = e.target.dataset.x, fn = alBoton; if (x) { $('aviso').hidden = true; alBoton = null; } if (x === 'accion' && fn) fn(); };
     addEventListener('pagehide', () => { if (fire.lista) fire.mandar([0xb0, 0x7f, 0]); });
     addEventListener('blur', () => { if (shift) boton('shift', false); });
@@ -3998,7 +4284,7 @@ const Figura = ((T, Coach, Cancion, Temas) => {
     Sonido.reloj(latido);
     // Si Chrome ya tenía el permiso, la Fire se conecta sola al abrir
     navigator.permissions?.query({ name: 'midi', sysex: true }).then(r => { if (r.state === 'granted' && !fire.lista) fire.conectar().catch(() => {}); }).catch(() => {});
-    if (window.__pruebas) Object.assign(window.__pruebas, { est: () => est, can: () => can, cur: () => cur, notaC: () => notaC, sugC: () => sugerirCancion(), ui: () => ui, coach: () => coach, sug: () => sug, motor: () => motor, giros: soltarGiros, fire, propios: () => propios, presets: () => presets, activo: () => activo, cuenta, vistos, borrados, mapa });
+    if (window.__pruebas) Object.assign(window.__pruebas, { est: () => est, can: () => can, cur: () => cur, notaC: () => notaC, sugC: () => sugerirCancion(), ui: () => ui, coach: () => coach, sug: () => sug, motor: () => motor, giros: soltarGiros, guia: () => guia, marcas: () => marcas, previo: () => previo, siguiente: () => gHecho && entrar(guia.paso + 1), fire, propios: () => propios, presets: () => presets, activo: () => activo, cuenta, vistos, borrados, mapa });
   }
   window.claude?.hot?.snapshot?.(paquete);
   if (window.claude?.hot?.ready) window.claude.hot.ready(empezar); else empezar(window.claude?.hot?.data);

@@ -10,6 +10,8 @@ Akai Fire virtual para componer por grados, con un coach que califica la armoní
 2. Para usar la Fire física, cierra FL Studio, conéctala por USB, haz clic en **Conectar Fire** y acepta el permiso MIDI.
 3. Presiona PLAY.
 
+Para aprenderla paso a paso, abre **Guía** en la app. Son nueve lecciones que se hacen tocando: lo que sigue parpadea en tu Fire y en la pantalla, y cada paso se marca solo cuando lo haces. También se pueden leer en [GUIA.md](GUIA.md).
+
 La tabla **Qué hace cada control de tu Fire**, al final de la app, explica cada botón. Si la Fire no responde, abre `Prueba de la Fire.html`: revisa pads, luces, pantalla y perillas por separado.
 
 Los presets y temas se guardan en el navegador. Desde el panel Presets puedes exportarlos a un archivo JSON como respaldo o para pasarlos a otra computadora.
@@ -22,10 +24,11 @@ Los presets y temas se guardan en el navegador. Desde el panel Presets puedes ex
 - **Presets propios:** 64 lugares, uno por pad.
 - **MIDI para FL Studio:** el loop o la canción completa, con marcadores y armadura.
 - **Temas de color:** editables, también en las luces de la Fire.
+- **Guía:** lecciones desde conectar la Fire hasta llevar tu canción a FL Studio.
 
 ## Código
 
-No usa librerías. `node armar.js` junta `src/` en `Fire Coach.html`; edita `src/` y vuelve a armar, porque ese HTML se sobrescribe.
+No usa librerías. `node armar.js` junta `src/` en `Fire Coach.html` y escribe `GUIA.md` a partir de las lecciones. Edita `src/` y vuelve a armar, porque esos dos archivos se sobrescriben.
 
 | Archivo en `src/` | Qué hace |
 | --- | --- |
@@ -37,6 +40,7 @@ No usa librerías. `node armar.js` junta `src/` en `Fire Coach.html`; edita `src
 | `presets.js`, `guardado.js` | Presets, y dónde se guardan |
 | `oled.js`, `fire-midi.js` | Pantalla de la Fire y comunicación con ella por MIDI y SysEx |
 | `temas.js`, `figura.js` | Colores, y los dibujos de la frase y la canción |
+| `guia.js` | Lecciones: texto de cada paso, qué se enciende y cómo saber que ya se hizo |
 | `app.js`, `index.html` | Pantalla, botones y todo lo que los une |
 
 ## Pruebas

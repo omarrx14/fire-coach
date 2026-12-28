@@ -6,7 +6,7 @@
   "scripts": {
     "armar": "node armar.js",
     "test": "node pruebas/teoria.test.js && node pruebas/coach.test.js && node pruebas/cancion.test.js && node pruebas/fire.test.js && node pruebas/presets.test.js && node pruebas/midi.test.js",
-    "test:app": "node armar.js && node pruebas/app.test.js && node pruebas/archivos.test.js && node pruebas/cancion-app.test.js"
+    "test:app": "node armar.js && node pruebas/app.test.js && node pruebas/archivos.test.js && node pruebas/cancion-app.test.js && node pruebas/guia.test.js"
   },
   "devDependencies": {
     "playwright": "^1.63.0"
