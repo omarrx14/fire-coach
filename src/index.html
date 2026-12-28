@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fire Coach</title>
+<meta name="claude:search" content="Estación para componer con una Akai Fire virtual: 64 pads de colores, pantalla OLED, perillas y botones. Se escribe por grados de la escala, con melodía, ritmo y sonido sintetizado, y un coach califica la armonía, la melodía y el ritmo de 0 a 100, muestra la tensión y la conducción de voces, y sugiere el siguiente cambio. Arma la canción completa con intro, verso y coro. Trae ocho géneros, presets propios, exportación a MIDI, temas de color editables y conexión con la Fire física. Groovebox, secuenciador de acordes, step sequencer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+/* Los colores los pone el tema activo desde app.js; estos son los de Techno */
+:root{--campo:#2a3cff;--tinta:#f6f7ff;--casco:#0b0f2e;--tc:#f5f5f7;--plano:#232743;--hueco:#060819;--acento:#ff5a36;--ta:#1d0d0c;--canto:#05071a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--campo);color:var(--tinta);font:400 16px/1.45 Archivo,Bahnschrift,"Segoe UI",system-ui,sans-serif;overflow-x:clip;transition:background-color .25s,color .25s}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+[hidden]{display:none!important}
+.angosta{font-stretch:75%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Tira superior */
+.tira{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 max(16px,2.2vw);background:var(--casco);color:var(--tc);font-size:15px;--claude-color:var(--tc);--claude-background:var(--casco)}
+.tira h1{font-size:17px;font-weight:750;font-stretch:112%;white-space:nowrap}
+#activo{margin:0 auto 0 12px;font-stretch:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.86}
+.tira button{min-height:36px;padding:0 12px;font-weight:550;white-space:nowrap}
+.tira button:hover{background:var(--plano)}
+.tira [aria-expanded=true]{background:var(--plano)}
+#conectar{display:flex;align-items:center;gap:8px}
+#conectar i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor}
+#conectar.si i{background:#35e08a;box-shadow:none}
+
+/* Estante de géneros */
+.estante{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.estante button{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;padding:13px 8px 13px clamp(10px,1.1vw,20px);min-height:78px;line-height:1.2}
+.estante b{display:block;font-size:clamp(17px,1.5vw,25px);font-weight:780;font-stretch:106%;letter-spacing:-.01em}
+.estante span{font-size:14px;font-stretch:88%}
+.estante [aria-pressed=true]{padding-top:20px}
+
+/* Avisos y panel de temas */
+.franja{background:var(--casco);color:var(--tc);padding:18px max(16px,2.2vw)}
+#aviso{background:var(--acento);color:var(--ta);display:flex;gap:16px;align-items:center;font-weight:500;padding-block:12px}
+#aviso p{margin-right:auto;max-width:78ch}
+#aviso button,.boton{min-height:44px;padding:0 16px;font-weight:650;box-shadow:inset 0 0 0 2px currentColor;white-space:nowrap}
+.boton:hover:enabled{background:var(--tc);color:var(--casco)}.boton:disabled{opacity:.5;cursor:default}
+.temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.temas li{position:relative}
+.temas li>button:first-child{width:100%;height:92px;text-align:left;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;font-weight:650}
+.temas [aria-pressed=true]{outline:3px solid var(--tc);outline-offset:2px}
+.temas .muestra{display:flex;gap:3px;padding:6px;width:100%}.temas .muestra i{flex:1;height:13px}
+.temas .quita{position:absolute;right:0;top:0;width:44px;height:40px;font-size:20px;line-height:1}
+.fila-titulo{display:flex;gap:16px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.fila-titulo h2{font-size:22px;font-weight:750;font-stretch:108%;margin-right:auto}
+#editor{margin-top:18px;padding-top:18px;border-top:1px solid var(--plano);display:grid;gap:16px}
+#editor .colores{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:end}
+#editor fieldset{border:0;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+#editor legend{font-size:15px;font-weight:600;padding:0;margin-bottom:6px}
+#editor label.c{display:grid;gap:4px;font-size:14px;text-align:center}
+#editor input[type=color]{width:46px;height:44px;padding:0;border:2px solid var(--tc);background:none;cursor:pointer}
+#editor input[type=color]::-webkit-color-swatch-wrapper{padding:0}#editor input[type=color]::-webkit-color-swatch{border:0}
+.campo{height:44px;padding:0 12px;border:2px solid var(--tc);background:var(--hueco);color:var(--tc);width:min(260px,100%)}
+
+.temas.grandes{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:11px -5px 0;padding:5px;max-height:max(330px,min(500px,58vh));overflow:auto}
+.temas.grandes li>button:first-child{height:100%;min-height:132px;justify-content:flex-start;font-weight:450;font-size:14.5px;line-height:1.3;font-stretch:90%}
+.temas.grandes b{font-size:18px;font-weight:720;font-stretch:100%;line-height:1.15;margin-bottom:5px;padding-right:26px;overflow-wrap:anywhere}
+.temas.grandes span:nth-of-type(2){margin-bottom:10px}
+.tiras{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;padding:6px;margin-top:auto;width:100%}.tiras i{height:9px;background:#8884}.cielito{height:36px;gap:1px;align-items:end}
+.vacio{grid-column:1/-1;padding:14px 0}
+.pie{margin-top:14px;max-width:80ch}
+.midi{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:20px 44px;align-items:start}
+.midi h3{font-size:16px;font-weight:650;margin-bottom:8px}.midi>:last-child>h3,.midi>:last-child>div+div{margin-top:16px}.midi>:last-child>[hidden]+h3{margin-top:0}.midi{--sobre:var(--casco)}
+#midi-pistas li:not(.vacio){display:grid;grid-template-columns:126px minmax(0,1fr) 88px;gap:14px;align-items:center;padding:5px 0;border-top:1px solid var(--plano)}
+#midi-pistas svg{width:100%;height:38px;background:var(--hueco);display:block}#midi-pistas output{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15px}
+.lleno{background:var(--acento);color:var(--ta);min-height:48px;width:100%;font-weight:700;font-size:17px;margin-top:20px}.lleno:hover{filter:brightness(1.08)}.lleno:disabled{opacity:.5;cursor:default}
+.t.alterno{box-shadow:inset 0 0 0 2px var(--acento)}
+
+/* Mesa: la Fire y el coach */
+.mesa{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:22px 30px;padding:20px max(16px,2.2vw) 30px;max-width:1840px;margin:0 auto;align-items:start}
+.corre{overflow-x:auto;padding-bottom:10px}
+.fire{background:var(--casco);color:var(--tc);border-radius:12px;padding:clamp(12px,1.5vw,22px);box-shadow:inset 0 1px 0 var(--plano),0 9px 0 var(--canto);min-width:640px;container-type:inline-size;user-select:none;-webkit-user-select:none}
+.alto{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.grupo{display:flex;gap:10px;align-items:center}
+.perillas{flex:1 1 270px}.visor{flex:0 0 auto;gap:12px}
+.t{background:var(--plano);border-radius:5px;min-height:44px;padding:5px 8px;line-height:1.15;display:grid;place-content:center;text-align:center;font-size:14px;font-weight:600;font-stretch:78%;box-shadow:0 2px 0 var(--hueco);transition:background-color .08s}
+.t small{display:block;font-size:12.5px;font-weight:450;font-stretch:66%;opacity:.86}
+.t:active,.t.abajo{transform:translateY(2px);box-shadow:none}
+.t.on{background:var(--tc);color:var(--casco)}
+.t.on small{opacity:1}
+.t.graba.on{background:#ff3b30;color:#fff}
+.t.toca.on{background:#35e08a;color:#04210f}
+.banco{width:66px;display:grid;gap:7px}
+.banco ul{display:grid;gap:3px;font-size:13px;font-stretch:78%}
+.banco li{display:flex;align-items:center;gap:6px;opacity:.6}.banco li.on{opacity:1;font-weight:600}
+.banco li::before{content:"";width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor}.banco li.on::before{background:var(--acento);box-shadow:none}
+.perilla{flex:1 1 56px;max-width:130px;text-align:center;font-size:14px;font-stretch:80%;line-height:1.2;cursor:ns-resize;touch-action:none;border-radius:6px}
+.giro{--v:0;width:clamp(46px,5.2cqw,64px);aspect-ratio:1;border-radius:50%;margin:0 auto 5px;padding:4px;background:conic-gradient(from 225deg,var(--acento) calc(var(--v)*270deg),var(--hueco) 0 270deg,transparent 0)}
+.giro i{display:block;width:100%;height:100%;border-radius:50%;background:var(--plano);box-shadow:0 0 0 2px var(--casco);transform:rotate(calc(-135deg + var(--v)*270deg))}
+.giro i::before{content:"";display:block;width:3px;height:12px;margin:0 auto;background:var(--tc)}
+.perilla .nom{font-stretch:66%}
+.perilla output{font-variant-numeric:tabular-nums;opacity:.86}
+.apila{display:grid;gap:6px}.apila div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#oled{display:block;width:clamp(200px,28.6cqw,330px);aspect-ratio:2;background:#04060a;border-radius:3px;box-shadow:0 0 0 5px #000,0 0 0 6px var(--plano)}
+.select{width:clamp(74px,8cqw,100px);text-align:center;font-size:14px;font-stretch:78%;line-height:1.2;cursor:ns-resize;touch-action:none;border-radius:6px}
+.select .rueda{width:clamp(52px,5.6cqw,68px);aspect-ratio:1;border-radius:50%;margin:0 auto 5px;background:var(--plano);box-shadow:0 0 0 3px var(--hueco),0 3px 0 3px var(--hueco);display:grid;place-items:start center;transform:rotate(var(--g,0deg))}
+.select .rueda::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tc);margin-top:6px}
+.rejilla{display:grid;grid-template-columns:78px repeat(16,minmax(0,1fr));gap:6px}
+.rejilla .n{font-size:13px;text-align:center;font-variant-numeric:tabular-nums;opacity:.62;line-height:1}.rejilla .n.b{opacity:1;font-weight:700}
+.solo{position:relative;min-height:0;padding-left:14px}
+.solo::before{content:"";position:absolute;left:5px;top:22%;bottom:22%;width:4px;border-radius:2px;background:#35e08a}
+.solo.muda{opacity:.62}.solo.muda::before{background:#ff3b30}
+.pad{aspect-ratio:1;border-radius:5px;font-size:clamp(11.5px,1.72cqw,18px);font-weight:650;font-stretch:70%;line-height:1;display:grid;place-items:center;overflow:hidden;white-space:nowrap;background:var(--b,var(--hueco));color:var(--f,var(--tc));position:relative}
+.pad.prende{box-shadow:0 0 12px -2px var(--b)}
+.pad.sel{outline:2.5px solid var(--tc);outline-offset:1.5px}
+.pad.sug::after{content:"";position:absolute;inset:3px;border:2px dashed var(--tc);border-radius:3px}
+.pad.nuevo{animation:nuevo .9s ease-out}
+@keyframes nuevo{0%{outline:4px solid var(--acento);outline-offset:0}100%{outline:4px solid transparent;outline-offset:7px}}
+.bajo{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:14px}.bajo .t{min-height:50px;padding-inline:3px}
+
+/* Controles bajo la Fire */
+.controles{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-top:14px}
+.controles .tempo{display:flex;align-items:center;gap:12px;flex:1 1 280px}
+.controles b{font-weight:650}
+.tempo output{font-size:26px;font-weight:750;font-stretch:112%;min-width:2.1em;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:none;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:currentColor}
+input[type=range]::-moz-range-track{height:4px;background:currentColor}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:28px;margin-top:-12px;background:currentColor;border:0;border-radius:2px}
+input[type=range]::-moz-range-thumb{width:16px;height:28px;background:currentColor;border:0;border-radius:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:44px;padding:0 13px;font-weight:550;box-shadow:inset 0 0 0 1.5px currentColor}
+.chips button[aria-pressed=true]{background:currentColor}.chips button[aria-pressed=true] span{color:var(--sobre)}
+.controles .chips,.enlaces{--sobre:var(--campo)}
+.con-nombre{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.enlaces{display:flex;gap:4px 18px;flex-wrap:wrap}.enlaces button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.enlaces button:disabled{opacity:.5;text-decoration:none;cursor:default}
+
+/* Coach */
+#mira{margin-bottom:20px;--sobre:var(--campo)}#mira button{flex:1 1 auto;padding:0 12px}#mira b{font-weight:750;font-variant-numeric:tabular-nums;margin-left:4px}
+.nota{display:flex;flex-wrap:wrap;align-items:end;gap:14px 18px;margin-bottom:18px}.nota>div{flex:1 1 130px}
+#total{display:block;font-size:104px;line-height:.76;padding-right:.05em;font-weight:820;font-stretch:112%;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.nota h2{font-size:20px;line-height:1.1;font-weight:750;font-stretch:104%}
+#delta{font-size:15px;min-height:1.45em}
+#medidores{display:grid;gap:7px;margin-bottom:18px}
+#medidores li{display:grid;grid-template-columns:92px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:15px;line-height:1.15}
+#medidores .riel{height:9px;background:color-mix(in srgb,currentColor 24%,transparent)}
+#medidores .riel i{display:block;height:100%;width:var(--w);background:currentColor;transition:width .25s}
+#medidores output{text-align:right;font-variant-numeric:tabular-nums}
+#medidores .debil{font-weight:750}#medidores .corte{margin-top:7px}
+#sugerencia{background:var(--casco);color:var(--tc);padding:15px 16px 16px;margin-bottom:16px}
+#sugerencia h3{font-size:15px;font-weight:600;opacity:.86;margin-bottom:4px}
+#sugerencia p{line-height:1.35}#sug-texto{font-size:18px;font-weight:650}#sug-porque{margin-top:3px}
+#aplicar{margin-top:12px;background:var(--acento);color:var(--ta);min-height:46px;width:100%;font-weight:700;font-size:17px}
+#aplicar:hover{filter:brightness(1.08)}
+#consejos li{padding:9px 0;border-top:1.5px solid color-mix(in srgb,currentColor 34%,transparent);font-size:15px;line-height:1.38}
+
+/* Canción: cada bloque es una parte, alta según su energía y con una franja por capa */
+.teoria{background:var(--casco);color:var(--tc);--sobre:var(--casco)}
+.dentro{max-width:1840px;margin:0 auto;padding:30px max(16px,2.2vw) 34px}
+.dentro>*+*{margin-top:0}.cancion{padding-bottom:30px;margin-bottom:30px;border-bottom:1px solid var(--plano)}
+.cancion h2,.frase h2{font-size:30px;line-height:1.05;font-weight:780;font-stretch:108%;margin:0}
+.cancion .fila-titulo{gap:8px 18px;margin-bottom:12px}#c-dura{margin-right:auto;font-variant-numeric:tabular-nums}.cancion .fila-titulo h2{margin-right:0}
+#c-vacia{max-width:74ch;margin-bottom:14px}.chips .comun{background:var(--acento);color:var(--ta);box-shadow:none}.formas b{font-weight:650}
+.chips button:disabled{opacity:.5}
+.cielo{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;margin-top:20px;--x:-1}
+.cielo::after{content:"";position:absolute;top:0;height:124px;left:calc(var(--x)*100%);width:2px;background:var(--tc);pointer-events:none}
+.cielo button{display:grid;grid-template-rows:124px auto auto;align-content:start;text-align:left;container-type:inline-size;border-radius:3px;line-height:1.15}
+.torre{align-self:end;height:var(--e);display:flex;flex-direction:column;gap:2px;opacity:.66;transition:height .25s}.torre i{flex:1;background:var(--c);min-height:3px}.torre i:first-child{border-radius:4px 4px 0 0}
+.cielo button:hover .torre{opacity:.85}.cielo .elegida .torre{opacity:1}
+.cielo b{margin-top:7px;padding-top:5px;border-top:3px solid transparent;font-size:15px;font-weight:650;font-stretch:78%;white-space:nowrap;overflow:hidden}.cielo .aqui b{border-color:var(--tc)}
+.cielo small{font-size:13.5px;font-stretch:80%;opacity:.86;font-variant-numeric:tabular-nums}
+@container (max-width:44px){.cielo b{font-stretch:62%;font-size:13px;font-weight:600}}@container (max-width:27px){.cielo b{font-size:12px;letter-spacing:-.03em}}
+.partes{margin-top:18px}.partes button,.partes button[aria-pressed=true]{background:var(--c);color:var(--f);box-shadow:none;font-weight:650}.partes button[aria-pressed=true] span{color:inherit}
+.partes button.falta{background:none;color:var(--tc);box-shadow:inset 0 0 0 1.5px var(--c);font-weight:500}.partes button[aria-pressed=true]{outline:3px solid var(--tc);outline-offset:2px}
+.c-parte{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin-top:16px}.c-parte h3{font-size:20px;font-weight:720;line-height:1.15}.c-parte p{font-size:15px;opacity:.86}.c-parte>:first-child{min-width:150px}.cancion .enlaces{--sobre:var(--casco)}
+
+/* La frase por dentro: tensión, voces y melodía sobre los mismos 16 pasos */
+.frase{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:18px 36px;margin-bottom:34px;--i:-1}
+.frase h3{font-size:18px;font-weight:700;line-height:1.2;margin-bottom:3px}.frase p{font-size:15.5px;line-height:1.4}.frase .clave{font-size:14px;opacity:.8;margin-top:5px}
+.dib{position:relative;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));column-gap:2px;overflow:hidden;background:linear-gradient(90deg,var(--plano) 1.5px,transparent 0) 0 0/calc(100%/var(--compases)) 100%}
+.dib::after{content:"";position:absolute;inset:0 auto 0 calc(var(--i)*6.25%);width:6.25%;background:var(--tc);opacity:.17;pointer-events:none;display:none}.frase.suena .dib::after{display:block}
+.dib i{font-style:normal}
+#f-acordes,.frase.suena #f-acordes{background:none}.frase.suena #f-acordes::after{display:none}
+#f-acordes button{background:var(--c);color:var(--f);border-radius:4px;padding:6px 8px;min-height:46px;text-align:left;line-height:1.1;overflow:hidden;white-space:nowrap}#f-acordes b{font-size:18px;font-weight:760;margin-right:7px}#f-acordes span{font-size:15px;font-weight:550;font-stretch:84%}
+#f-tension{height:124px;align-items:end;overflow:visible;margin-top:16px}#f-tension i{height:max(3px,var(--v));background:var(--c);border-radius:2px 2px 0 0}
+#f-tension u{position:absolute;border-top:2px dashed var(--tc);text-decoration:none;pointer-events:none}#f-tension u b{position:absolute;right:3px;top:-12px;font-size:14px;line-height:20px;padding:0 5px;background:var(--casco);border-radius:3px;font-weight:650;font-variant-numeric:tabular-nums}
+#f-tension em{position:absolute;transform:translateX(-50%);font-style:normal;font-weight:760;font-size:16px;line-height:1.25;font-variant-numeric:tabular-nums}
+#f-voces{grid-template-rows:repeat(var(--filas),18px);row-gap:2px}#f-bajo{grid-template-rows:20px;margin-top:9px}
+#f-voces i,#f-bajo i{background:color-mix(in srgb,var(--tc) 17%,var(--casco));border-radius:3px;font-size:14px;line-height:18px;font-weight:600;font-stretch:84%;padding-left:7px;white-space:nowrap;overflow:hidden}#f-bajo i{line-height:20px}
+#f-voces .queda{background:color-mix(in srgb,var(--tc) 40%,var(--casco))}#f-voces i.sens{background:var(--acento);color:var(--ta)}#f-voces s,#f-bajo s{text-decoration:none;margin-right:4px}
+#f-voces em{font-style:normal;font-size:13.5px;line-height:18px;font-weight:650;color:var(--tc);z-index:1;white-space:nowrap;padding-left:6px;text-decoration:underline wavy var(--acento) 1.5px;text-underline-offset:3px}
+#f-melodia{grid-template-rows:22px repeat(7,17px);row-gap:2px}
+#f-melodia i{background:var(--c);color:var(--f);border-radius:3px;font-size:13.5px;line-height:17px;font-weight:680;font-stretch:76%;text-align:center;white-space:nowrap;overflow:hidden}#f-melodia .suelta{background:color-mix(in srgb,var(--c) 42%,var(--casco));color:var(--tc)}#f-melodia .choca{outline:2px dashed var(--tc);outline-offset:-2px}
+#f-melodia u{grid-row:1;text-decoration:none;font-size:14px;font-weight:600;font-stretch:86%;line-height:18px;border-bottom:2.5px solid var(--tc);padding-left:2px;white-space:nowrap;overflow:hidden;margin-bottom:2px}
+
+/* Teoría */
+.armar{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr) minmax(0,1fr);gap:24px 40px;margin-bottom:26px}
+.armar h2{font-size:30px;line-height:1.05;font-weight:780;font-stretch:108%;margin-bottom:12px}
+.armar h3{font-size:16px;font-weight:650;margin-bottom:8px}.armar .chips+h3{margin-top:18px}
+.armar>:first-child{display:flex;flex-direction:column}.octava{position:relative;flex:1;min-height:128px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.octava button{background:#f4f1ea;color:#1a1714;box-shadow:inset 0 0 0 1px #1a171433;border-radius:0 0 4px 4px;display:grid;place-items:end center;padding-bottom:8px;font-size:14px;font-weight:600;font-stretch:80%}
+.octava .ne{position:absolute;top:0;width:10.4%;height:62%;background:#15131a;color:#f4f1ea;transform:translateX(-50%);box-shadow:0 0 0 2px var(--casco);padding-bottom:6px;font-stretch:66%;font-size:13px}
+.octava [aria-pressed=true]{background:var(--acento);color:var(--ta)}#nota-tono{font-size:14.5px;margin:-6px 0 10px}
+.grados{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.grados button{text-align:left;padding:12px 13px 13px;line-height:1.25;min-height:126px;display:flex;flex-direction:column;border-radius:5px;background:var(--b);color:var(--f)}
+.grados b{font-size:30px;line-height:1;font-weight:780;font-stretch:106%;margin-bottom:8px}
+.grados strong{font-size:18px;font-weight:700;font-stretch:90%}.grados span{font-size:14.5px;font-stretch:90%}.grados span:last-child{margin-top:auto;padding-top:6px}
+.grados .suena{outline:3px solid var(--tc);outline-offset:3px}
+.teclado{position:relative;height:136px;display:flex;gap:1.5px;background:#000;padding-top:5px;border-top:5px solid var(--acento)}
+.teclado{min-width:760px}.teclado i{flex:1;background:#f4f1ea;border-radius:0 0 3px 3px;position:relative;font-style:normal}
+.teclado i.ne{position:absolute;flex:none;top:5px;height:60%;background:#15131a;transform:translateX(-50%);z-index:1}
+.teclado i.on{background:var(--b)}
+.teclado i.on::after{content:attr(data-n);position:absolute;left:50%;bottom:7px;transform:translateX(-50%);font-size:14px;font-weight:700;font-stretch:76%;color:var(--f);white-space:nowrap}
+.teclado i.ne.on::after{font-stretch:62%;font-size:13px}
+
+/* Ayuda */
+.ayuda{max-width:1840px;margin:0 auto;padding:24px max(16px,2.2vw) 44px}
+summary{font-size:20px;font-weight:700;font-stretch:106%;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
+summary::before{content:"+";font-size:26px;width:18px}details[open] summary::before{content:"–"}
+summary::-webkit-details-marker{display:none}
+table{border-collapse:collapse;width:100%;margin-top:8px}td,th{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1.5px solid color-mix(in srgb,currentColor 34%,transparent)}th{font-weight:650}
+td:first-child{font-weight:650;white-space:nowrap}.ayuda p{margin-top:16px;max-width:75ch}
+
+@container (max-width:735px){.rejilla{grid-template-columns:66px repeat(16,minmax(0,1fr));gap:5px}.solo small{display:none}.solo{padding:0 4px 0 12px;font-size:13px}.alto{justify-content:center}.perillas{flex-basis:100%;justify-content:center}.perilla{max-width:104px}}
+@media (max-width:1079px){
+  .estante{grid-template-columns:repeat(4,minmax(0,1fr))}.estante button{min-height:68px}
+  .mesa{grid-template-columns:minmax(0,1fr)}
+  #coach{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;align-items:start}
+  .armar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.armar>:first-child{grid-column:1/-1}.octava{max-width:460px;flex:0 0 128px}
+}
+@media (max-width:760px){
+  .grados{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .frase{grid-template-columns:minmax(0,1fr);gap:10px}.frase .txt:not(:first-child){margin-top:14px}#f-acordes{grid-row:3}.frase>:nth-child(3){grid-row:2}
+}
+@media (max-width:600px){
+  #coach,.armar{grid-template-columns:minmax(0,1fr)}
+  .estante{grid-template-columns:repeat(2,minmax(0,1fr))}.grados{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #panel-presets h2,#nombre-preset{flex:1 0 100%;width:100%}#panel-presets .boton{flex:1;padding-inline:10px}
+  .tira{flex-wrap:wrap}#activo{display:none}.tira h1{margin-right:auto}#aviso{flex-wrap:wrap}.midi{grid-template-columns:minmax(0,1fr)}
+  #midi-pistas li:not(.vacio){grid-template-columns:90px minmax(0,1fr) 78px;gap:8px}
+  td:first-child{white-space:normal}table{font-size:15px}
+}
+</style>
+</head>
+<body>
+<claude-header class="tira"><h1>Fire Coach</h1><span id="activo"></span>
+  <button id="ver-presets" aria-expanded="false" aria-controls="panel-presets">Presets</button>
+  <button id="ver-midi" aria-expanded="false" aria-controls="panel-midi">MIDI</button>
+  <button id="ver-temas" aria-expanded="false" aria-controls="panel-temas">Temas</button>
+  <button id="conectar"><i></i><span>Conectar Fire</span></button>
+</claude-header>
+<div id="aviso" class="franja" role="alert" hidden><p></p><button data-x="accion" hidden></button><button data-x="cerrar">Cerrar</button></div>
+<section id="panel-presets" class="franja" aria-label="Mis presets" hidden>
+  <div class="fila-titulo"><h2>Mis presets</h2><button class="boton" id="importar">Importar</button><button class="boton" id="exportar">Exportar todos</button><input type="file" id="archivo" accept=".json,application/json" hidden></div>
+  <form id="form-preset" class="con-nombre"><input id="nombre-preset" class="campo" maxlength="40" aria-label="Nombre del preset" autocomplete="off"><button class="boton" type="button" id="actualizar" hidden>Guardar cambios</button><button class="boton" type="submit" id="guardar-preset">Guardar preset</button></form>
+  <ul class="temas grandes" id="presets"></ul>
+  <p class="pie" id="nota-presets"></p>
+</section>
+<section id="panel-midi" class="franja" aria-label="Exportar MIDI" hidden>
+  <div class="fila-titulo"><h2>Exportar MIDI</h2></div>
+  <div class="midi">
+    <div><ul id="midi-pistas"></ul><p class="pie" id="midi-resumen"></p></div>
+    <div><div id="con-que" hidden><h3 id="l-mq">Qué exportar</h3><div class="chips" id="midi-que" role="group" aria-labelledby="l-mq"></div></div>
+      <h3 id="l-ma">Acordes</h3><div class="chips" id="midi-acordes" role="group" aria-labelledby="l-ma"></div>
+      <div id="con-bateria"><h3 id="l-mb">Batería</h3><div class="chips" id="midi-bateria" role="group" aria-labelledby="l-mb"></div></div>
+      <h3 id="l-mt">Tiempo</h3><div class="chips" id="midi-tiempo" role="group" aria-labelledby="l-mt"></div>
+      <button class="lleno" id="bajar-midi">Descargar MIDI</button>
+      <p class="pie">En FL Studio entra a <b>File &gt; Import &gt; MIDI file</b> y deja marcado <b>Create one channel per track</b>: cada pista llega a su propio canal. <span id="midi-zip" hidden>Antes, saca el .mid del ZIP.</span> <span id="midi-suelta" hidden>Para usar la Fire en FL, suéltala aquí antes: haz clic en Fire conectada.</span></p></div>
+  </div>
+</section>
+<section id="panel-temas" class="franja" aria-label="Temas" hidden>
+  <div class="fila-titulo"><h2>Temas</h2><button class="boton" id="crear-tema">Crear tema</button></div>
+  <ul class="temas" id="temas"></ul>
+  <p style="margin-top:14px;max-width:80ch">El tema también pinta los pads de tu Fire. Funciones colorea cada grado por su papel: azul tónica, ámbar subdominante, rojo dominante.</p>
+  <form id="editor" hidden>
+    <div class="colores" id="colores"></div>
+    <div class="con-nombre"><input id="nombre-tema" class="campo" maxlength="24" placeholder="Nombre del tema" aria-label="Nombre del tema" autocomplete="off">
+      <button class="boton" type="submit">Guardar tema</button><button class="boton" type="button" id="azar-tema">Mezclar colores</button><button class="boton" type="button" id="cancelar-tema">Descartar</button></div>
+  </form>
+</section>
+<nav class="estante" id="estante" aria-label="Script presets por género"></nav>
+
+<main>
+<div class="mesa">
+  <div>
+    <div class="corre"><section class="fire" id="fire" aria-label="Fire virtual"></section></div>
+    <div class="controles">
+      <label class="tempo"><b>Tempo</b><input type="range" id="bpm" min="50" max="190" step="1"><output id="bpm-n" for="bpm"></output></label>
+      <div class="con-nombre"><b id="l-bars">La frase dura</b><div class="chips" id="bars" role="group" aria-labelledby="l-bars"></div></div>
+      <div class="enlaces"><button id="deshacer">Deshacer</button><button id="rehacer">Rehacer</button><button id="cero">Empezar de cero</button></div>
+    </div>
+  </div>
+  <section id="coach" aria-label="Coach">
+    <div>
+      <div class="chips" id="mira" role="group" aria-label="Qué califica el coach" hidden></div>
+      <div class="nota"><output id="total"></output><div><h2 id="veredicto"></h2><p id="delta"></p></div></div>
+      <ul id="medidores"></ul>
+    </div>
+    <div>
+      <div id="sugerencia" aria-live="polite"><h3>Siguiente movimiento</h3><p id="sug-texto"></p><p id="sug-porque"></p><button id="aplicar"></button></div>
+      <ul id="consejos"></ul>
+    </div>
+  </section>
+</div>
+
+<div class="teoria"><div class="dentro">
+  <section class="cancion" aria-label="Canción">
+    <div class="fila-titulo"><h2>Canción</h2><span id="c-dura"></span><div class="chips" id="c-suena" role="group" aria-label="Qué suena con PLAY"></div></div>
+    <p id="c-vacia"></p>
+    <div class="con-nombre formas"><b id="l-forma">Forma</b><div class="chips" id="c-formas" role="group" aria-labelledby="l-forma"></div></div>
+    <div id="c-hay">
+      <div class="corre"><div class="cielo" id="cielo"></div></div>
+      <div class="chips partes" id="c-partes" role="group" aria-label="Partes"></div>
+      <div class="c-parte"><div><h3 id="c-nombre"></h3><p id="c-largo"></p></div>
+        <div class="chips" id="c-capas" role="group" aria-label="Capas que suenan en esta parte"></div>
+        <div class="enlaces"><button id="c-mas"></button><button id="c-menos">4 compases menos</button><button id="c-desde">Tocar desde aquí</button><button id="c-rehacer">Rehacer esta parte</button></div></div>
+      <div class="c-parte"><div class="chips"><button id="c-rellenos"><span>Rellenos entre partes</span></button></div><div class="enlaces"><button id="c-quitar">Quitar la canción</button></div></div>
+    </div>
+  </section>
+  <section class="frase" id="frase" aria-label="La frase por dentro">
+    <div class="txt"><h2 id="f-titulo"></h2></div><div class="dib" id="f-acordes"></div>
+    <div class="txt"><h3>Tensión</h3><p id="t-tension"></p><p class="clave">La línea punteada es el promedio de cada compás.</p></div><div class="dib" id="f-tension" aria-hidden="true"></div>
+    <div class="txt"><h3>Voces</h3><p id="t-voces"></p><p class="clave">Bloque largo: la nota se queda. Flecha: hacia dónde se mueve.</p></div><div aria-hidden="true"><div class="dib" id="f-voces"></div><div class="dib" id="f-bajo"></div></div>
+    <div class="txt"><h3>Melodía</h3><p id="t-melodia"></p></div><div class="dib" id="f-melodia" aria-hidden="true"></div>
+  </section>
+  <section aria-label="Armonía">
+  <div class="armar">
+    <div><h2 id="tono"></h2><p id="nota-tono" hidden></p><div class="octava" id="octava" role="group" aria-label="Tonalidad"></div></div>
+    <div><h3 id="l-esc">Escala</h3><div class="chips" id="escalas" role="group" aria-labelledby="l-esc"></div><h3 id="l-inv">Inversión</h3><div class="chips" id="inversiones" role="group" aria-labelledby="l-inv"></div></div>
+    <div><h3 id="l-prog">Progresión</h3><div class="chips" id="progresiones" role="group" aria-labelledby="l-prog"></div><h3 id="l-ext">Color del acorde</h3><div class="chips" id="extensiones" role="group" aria-labelledby="l-ext"></div></div>
+  </div>
+  <div class="grados" id="grados"></div>
+  <div class="corre"><div class="teclado" id="teclado" aria-hidden="true"></div></div>
+  </section>
+</div></div>
+</main>
+
+<div class="ayuda"><details><summary>Qué hace cada control de tu Fire</summary>
+  <table><thead><tr><th>Control</th><th>Qué hace</th></tr></thead><tbody id="ayuda"></tbody></table>
+  <p><b>En el teclado de la PC:</b> espacio para tocar o parar, 1 a 7 para los grados, 0 para silencio, flechas para mover el paso, C para entrar a la canción, Shift hace lo mismo que el SHIFT de la Fire, Ctrl+Z deshace y Ctrl+S guarda tu preset.</p>
+</details></div>
+<!--GUIONES-->
+</body>
+</html>

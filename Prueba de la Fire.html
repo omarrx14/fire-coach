@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prueba de la Fire</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#2a3cff;color:#fff;font:17px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px}h1{font-size:40px;line-height:1.05;margin:0 0 12px}p{max-width:62ch}
+button{font:inherit;font-weight:600;min-height:48px;padding:0 22px;border:0;background:#fff;color:#0b0f2e;cursor:pointer}button:focus-visible{outline:3px solid #ffb81c;outline-offset:3px}
+button[disabled]{opacity:.6}#sec{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff;margin-left:10px}
+#estado{font-weight:600;margin:20px 0}ol{padding-left:22px}canvas{display:block;width:512px;max-width:100%;image-rendering:pixelated;background:#000;margin:20px 0}
+#log{background:#0b0f2e;padding:14px 16px;min-height:120px;white-space:pre-wrap;font-size:15px}
+</style></head><body><main>
+<h1>Prueba de la Fire</h1>
+<p>Cierra FL Studio, haz clic en Conectar y acepta el permiso MIDI de Chrome. Las cuatro esquinas de los pads deben prender en rojo, verde, azul y blanco.</p>
+<button id="con">Conectar</button><button id="sec" hidden>Copiar reporte</button>
+<div id="estado" role="status">Sin conectar.</div>
+<canvas id="o" width="128" height="64" aria-label="Lo mismo que muestra la pantalla de la Fire"></canvas>
+<p>Toca pads, botones y gira las perillas: cada cosa debe aparecer aquí y en la pantalla de la Fire.</p>
+<div id="log"></div>
+</main>
+<script>/* ───────────────────────────────────────────────────────────
+   OLED: un solo framebuffer de 128×64 en blanco y negro. Se dibuja
+   en la pantalla de la PC y se manda tal cual a la Fire física.
+   ─────────────────────────────────────────────────────────── */
+const Oled = (() => {
+  const W = 128, H = 64;
+  // Fuente 5×7: cada letra son 5 columnas, el bit 0 es la fila de arriba
+  const F = {};
+  const pon = (desde, datos) => datos.trim().split(/\s+/).forEach((x, i) => { F[String.fromCharCode(desde + i)] = [0, 2, 4, 6, 8].map(k => parseInt(x.slice(k, k + 2), 16)); });
+  pon(33, `00005f0000 0007000700 147f147f14 242a7f2a12 2313086462 3649562050 0008070300 001c224100 0041221c00 2a1c7f1c2a 08083e0808 0080703000 0808080808 0000606000 2010080402
+    3e5149453e 00427f4000 7249494946 2141494d33 1814127f10 2745454539 3c4a494931 4121110907 3649494936 464949291e 0000140000 0040340000 0008142241 1414141414 0041221408 0201590906 3e415d594e
+    7c1211127c 7f49494936 3e41414122 7f4141413e 7f49494941 7f09090901 3e41415173 7f0808087f 00417f4100 2040413f01 7f08142241 7f40404040 7f021c027f 7f0408107f 3e4141413e 7f09090906 3e4151215e 7f09192946 2649494932 03017f0103 3f4040403f 1f2040201f 3f4038403f 6314081463 0304780403 6159494d43`);
+  pon(97, `2054547840 7f28444438 3844444428 384444287f 3854545418 00087e0902 18a4a49c78 7f08040478 00447d4000 2040403d00 7f10284400 00417f4000 7c04780478 7c08040478 3844444438 fc18242418 18242418fc 7c08040408 4854545424 04043f4424 3c4040207c 1c2040201c 3c4030403c 4428102844 4c9090907c 4464544c44`);
+  Object.assign(F, {
+    '♭': [0x7f, 0x48, 0x28, 0x10, 0], '♯': [0x28, 0x7e, 0x24, 0x7e, 0x14], '°': [0, 0x06, 0x09, 0x09, 0x06], 'ø': [0x78, 0x64, 0x54, 0x4c, 0x3c],
+    'á': [0x20, 0x54, 0x56, 0x79, 0x40], 'é': [0x38, 0x54, 0x56, 0x55, 0x18], 'í': [0, 0x44, 0x7e, 0x41, 0], 'ó': [0x38, 0x44, 0x46, 0x45, 0x38], 'ú': [0x3c, 0x40, 0x42, 0x21, 0x7c],
+    'ñ': [0x7c, 0x09, 0x05, 0x05, 0x78], 'É': [0x7c, 0x54, 0x56, 0x55, 0x44], 'ª': [0, 0x12, 0x15, 0x17, 0x10], '→': [0x08, 0x08, 0x2a, 0x1c, 0x08], '·': [0, 0, 0x08, 0, 0], ' ': [0, 0, 0, 0, 0],
+  });
+  const anchos = {};
+  for (const c in F) { const g = F[c]; let a = 0, b = 4; while (a < 4 && !g[a]) a++; while (b > 0 && !g[b]) b--; anchos[c] = c === ' ' ? [0, 2] : /\d/.test(c) ? [0, 4] : [a, b]; }
+
+  // Texto → mapa de bits de 8 filas, luego se agranda suavizando esquinas (Scale2x / Scale3x)
+  function mapa(txt, esc) {
+    const col = [];
+    for (const c of txt) { const g = F[c] || F['?'], [a, b] = anchos[c] || [0, 4]; if (col.length) col.push(0); for (let i = a; i <= b; i++) col.push(g[i]); }
+    let w = col.length, h = 8, m = new Uint8Array(w * h);
+    for (let x = 0; x < w; x++) for (let y = 0; y < 8; y++) m[y * w + x] = col[x] >> y & 1;
+    if (esc > 1) {
+      const s = esc, o = new Uint8Array(w * s * h * s), en = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : m[y * w + x]);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const [A, B, C, D, E, R, G, K, I] = [en(x - 1, y - 1), en(x, y - 1), en(x + 1, y - 1), en(x - 1, y), en(x, y), en(x + 1, y), en(x - 1, y + 1), en(x, y + 1), en(x + 1, y + 1)];
+        const a = D === B && B !== R && D !== K, b = B === R && B !== D && R !== K, c = D === K && D !== B && K !== R, d = K === R && D !== K && B !== R;
+        const e = s === 2 ? [a ? D : E, b ? R : E, c ? D : E, d ? R : E]
+          : s === 3 ? [a ? D : E, (a && E !== C) || (b && E !== A) ? B : E, b ? R : E, (a && E !== G) || (c && E !== A) ? D : E, E, (b && E !== I) || (d && E !== C) ? R : E, c ? D : E, (c && E !== I) || (d && E !== G) ? K : E, d ? R : E]
+            : Array(s * s).fill(E);
+        for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) o[(y * s + j) * w * s + x * s + i] = e[j * s + i];
+      }
+      m = o; w *= s; h *= s;
+    }
+    return { m, w, h };
+  }
+  const guardados = new Map();
+  const glifo = (t, e) => { const k = e + t; if (!guardados.has(k)) { if (guardados.size > 600) guardados.clear(); guardados.set(k, mapa(t, e)); } return guardados.get(k); };
+
+  class Pantalla {
+    constructor() { this.fb = new Uint8Array(W * H); }
+    limpiar(v = 0) { this.fb.fill(v); return this; }
+    px(x, y, v = 1) { if (x >= 0 && y >= 0 && x < W && y < H) this.fb[y * W + x] = v; }
+    rect(x, y, w, h, v = 1) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.px(i, j, v); }
+    marco(x, y, w, h, v = 1) { this.rect(x, y, w, 1, v); this.rect(x, y + h - 1, w, 1, v); this.rect(x, y, 1, h, v); this.rect(x + w - 1, y, 1, h, v); }
+    ancho(t, e = 1) { return glifo(String(t), e).w; }
+    // al: 0 izquierda, 1 derecha, .5 centro
+    texto(t, x, y, e = 1, al = 0, v = 1) {
+      const g = glifo(String(t), e), x0 = Math.round(x - g.w * al);
+      for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) if (g.m[j * g.w + i]) this.px(x0 + i, y + j, v);
+      return g.w;
+    }
+    // El tamaño más grande que cabe
+    ajustar(t, x, y, w, max = 3, al = 0) { let e = max; while (e > 1 && this.ancho(t, e) > w) e--; this.texto(t, x, y + Math.round((max - e) * 3.5), e, al); return e; }
+    // Parte en renglones
+    parrafo(t, x, y, w, renglones = 4, alto = 10) {
+      let l = '', n = 0;
+      for (const p of t.split(' ')) {
+        const q = l ? l + ' ' + p : p;
+        if (this.ancho(q) <= w) { l = q; continue; }
+        this.texto(l, x, y + n++ * alto); l = p; if (n >= renglones) return;
+      }
+      this.texto(l, x, y + n * alto);
+    }
+  }
+  return { W, H, Pantalla, F };
+})();
+</script><script>/* ───────────────────────────────────────────────────────────
+   FIRE FÍSICA por Web MIDI + SysEx.
+   Protocolo: SEGGER, "Decoding the Akai Fire" partes 1 a 3.
+   Solo se mandan los mensajes documentados ahí.
+   ─────────────────────────────────────────────────────────── */
+const FireMidi = (() => {
+  // Notas de los botones (la luz de cada uno es el CC del mismo número)
+  const BOTON = {
+    modo: 0x1a, arriba: 0x1f, abajo: 0x20, browser: 0x21, izq: 0x22, der: 0x23,
+    solo1: 0x24, solo2: 0x25, solo3: 0x26, solo4: 0x27,
+    step: 0x2c, note: 0x2d, drum: 0x2e, perform: 0x2f, shift: 0x30, alt: 0x31, song: 0x32, play: 0x33, stop: 0x34, rec: 0x35,
+  };
+  const POR_NOTA = Object.fromEntries(Object.entries(BOTON).map(([k, v]) => [v, k]));
+  const SELECT = 0x19, PERILLAS = 0x10, PAD0 = 0x36;
+  // Valores de luz por tipo de botón: [apagado, tenue, encendido]
+  const rojo = [0, 1, 2], verde = [0, 1, 2], amarillo = [0, 1, 2], amarilloRojo = [0, 1, 3], amarilloVerde = [0, 2, 4];
+  const LUZ = {
+    arriba: rojo, abajo: rojo, browser: rojo, izq: rojo, der: rojo, rec: rojo,
+    solo1: verde, solo2: verde, solo3: verde, solo4: verde, shift: verde,
+    alt: amarillo, stop: amarillo, drum: amarillo, perform: amarillo, step: amarilloRojo, note: amarilloRojo, song: amarilloVerde, play: amarilloVerde,
+  };
+
+  // Orden de bits de la OLED: cada bloque de 7 columnas × 8 filas viaja en 8 bytes de 7 bits
+  const MAPA = [
+    [13, 19, 25, 31, 37, 43, 49], [0, 20, 26, 32, 38, 44, 50], [1, 7, 27, 33, 39, 45, 51], [2, 8, 14, 34, 40, 46, 52],
+    [3, 9, 15, 21, 41, 47, 53], [4, 10, 16, 22, 28, 48, 54], [5, 11, 17, 23, 29, 35, 55], [6, 12, 18, 24, 30, 36, 42],
+  ];
+  const cabeza = (cmd, n) => [0xf0, 0x47, 0x7f, 0x43, cmd, n >> 7 & 0x7f, n & 0x7f];
+  function sysexOled(fb) {
+    const datos = new Uint8Array(1171);
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) {
+      if (!fb[y * 128 + x]) continue;
+      const X = x + 128 * (y >> 3), r = MAPA[y & 7][X % 7];
+      datos[Math.floor(X / 7) * 8 + Math.floor(r / 7)] |= 1 << r % 7;
+    }
+    return new Uint8Array([...cabeza(0x0e, 1175), 0, 7, 0, 0x7f, ...datos, 0xf7]);
+  }
+  // lista: [[índice 0–63, r, g, b], …] con r, g, b de 0 a 127
+  const sysexPads = lista => new Uint8Array([...cabeza(0x65, lista.length * 4), ...lista.flat(), 0xf7]);
+
+  const fallo = (codigo, extra) => Object.assign(new Error(codigo), { codigo, ...extra });
+
+  class Fire {
+    constructor({ alPad, alBoton, alPerilla, alSelect, alCambiar }) {
+      Object.assign(this, { alPad, alBoton, alPerilla, alSelect, alCambiar });
+      this.sal = this.ent = null; this.olvidar();
+    }
+    olvidar() { this.ultPads = new Int32Array(64).fill(-1); this.ultLuz = {}; this.ultOled = null; this.pend = null; this.tOled = 0; }
+    get lista() { return !!this.sal; }
+
+    async conectar() {
+      if (!navigator.requestMIDIAccess) throw fallo('sin-midi');
+      const pol = document.permissionsPolicy || document.featurePolicy;
+      if (pol && pol.allowsFeature && !pol.allowsFeature('midi')) throw fallo('politica');
+      if (!this.acceso) {
+        try { this.acceso = await navigator.requestMIDIAccess({ sysex: true }); }
+        catch (e) { throw fallo(e.name === 'SecurityError' ? 'politica' : 'permiso'); }
+        this.acceso.onstatechange = () => this.revisar();
+      }
+      await this.enganchar();
+    }
+    puertos() {
+      const es = p => /fire/i.test(`${p.name} ${p.manufacturer}`) && p.state !== 'disconnected';
+      return [[...this.acceso.inputs.values()], [...this.acceso.outputs.values()]].map(l => ({ todos: l.map(p => p.name), fire: l.find(es) }));
+    }
+    async enganchar() {
+      const [e, s] = this.puertos();
+      if (!e.fire || !s.fire) throw fallo('no-esta', { vistos: [...new Set([...e.todos, ...s.todos])] });
+      try { await s.fire.open(); await e.fire.open(); } catch { throw fallo('ocupada'); }
+      this.sal = s.fire; this.ent = e.fire; this.nombre = s.fire.name; this.quiere = true; this.olvidar();
+      this.ent.onmidimessage = m => this.recibir(m.data);
+      this.mandar([0xb0, 0x7f, 0]);                                   // todo apagado
+      this.alCambiar && this.alCambiar(true);
+    }
+    // Si la desconectan y la vuelven a conectar, se reengancha sola
+    revisar() {
+      if (this.sal && this.sal.state === 'disconnected') { this.sal = this.ent = null; this.alCambiar && this.alCambiar(false); }
+      else if (!this.sal && this.quiere) this.enganchar().catch(() => {});
+    }
+    async desconectar() {
+      this.quiere = false; if (!this.sal) return;
+      this.mandar([0xb0, 0x7f, 0]); this.mandar(sysexOled(new Uint8Array(8192)));
+      const { ent, sal } = this; ent.onmidimessage = null; this.sal = this.ent = null;
+      setTimeout(() => { ent.close().catch(() => {}); sal.close().catch(() => {}); }, 120);
+      this.alCambiar && this.alCambiar(false);
+    }
+    mandar(b) { try { this.sal && this.sal.send(b); } catch { this.sal = null; this.alCambiar && this.alCambiar(false); } }
+
+    recibir([st, a, b]) {
+      const tipo = st & 0xf0;
+      if (tipo === 0xb0) {
+        const d = b < 64 ? b : b - 128;                                 // relativo en complemento a dos de 7 bits
+        if (a === 0x76) this.alSelect(d); else if (a >= PERILLAS && a < PERILLAS + 4) this.alPerilla(a - PERILLAS, d);
+        return;
+      }
+      if (tipo !== 0x90 && tipo !== 0x80) return;
+      const abajo = tipo === 0x90 && b > 0;
+      if (a >= PAD0 && a < PAD0 + 64) this.alPad(a - PAD0, abajo, b);
+      else if (a === SELECT) this.alBoton('select', abajo);
+      else if (POR_NOTA[a]) this.alBoton(POR_NOTA[a], abajo);
+    }
+
+    // colores: 64 enteros 0xRRGGBB con canales de 0 a 127. Solo viajan los que cambiaron.
+    pads(colores) {
+      if (!this.sal) return;
+      const l = [];
+      for (let i = 0; i < 64; i++) if (colores[i] !== this.ultPads[i]) { const c = this.ultPads[i] = colores[i]; l.push([i, c >> 16 & 0x7f, c >> 8 & 0x7f, c & 0x7f]); }
+      if (l.length) this.mandar(sysexPads(l));
+    }
+    luz(id, nivel) { this.cc(BOTON[id], LUZ[id][nivel]); }
+    // Rectángulo junto a cada fila: 0 apagado, 1 rojo tenue, 2 verde tenue, 3 rojo, 4 verde
+    fila(i, v) { this.cc(0x28 + i, v); }
+    bancos(bits) { this.cc(0x1b, 0x10 | bits); }
+    cc(n, v) { if (this.sal && this.ultLuz[n] !== v) { this.ultLuz[n] = v; this.mandar([0xb0, n, v]); } }
+    // La OLED va completa y como máximo unas 14 veces por segundo
+    oled(fb) {
+      if (!this.sal) return;
+      if (this.ultOled && this.ultOled.every((v, i) => v === fb[i])) { this.pend = null; return; }
+      this.pend = fb.slice(); this.vaciar();
+    }
+    vaciar() {
+      if (!this.pend || !this.sal) return;
+      const ahora = performance.now();
+      if (ahora - this.tOled < 70) return;                             // el siguiente latido lo manda
+      this.tOled = ahora; this.ultOled = this.pend; this.pend = null; this.mandar(sysexOled(this.ultOled));
+    }
+  }
+  return { Fire, BOTON, LUZ, sysexOled, sysexPads, MAPA };
+})();
+</script>
+<script>{
+const $=i=>document.getElementById(i),P=new Oled.Pantalla(),col=new Array(64).fill(0),reporte=[];
+const NOM={modo:'MODE',arriba:'PATTERN ▲',abajo:'PATTERN ▼',browser:'BROWSER',izq:'GRID ◄',der:'GRID ►',solo1:'SOLO 1',solo2:'SOLO 2',solo3:'SOLO 3',solo4:'SOLO 4',step:'STEP',note:'NOTE',drum:'DRUM',perform:'PERFORM',shift:'SHIFT',alt:'ALT',song:'PATTERN/SONG',play:'PLAY',stop:'STOP',rec:'REC',select:'SELECT (presionar)'};
+let ult='Toca algo',sel=0,k=[0,0,0,0];
+function base(){for(let i=0;i<64;i++){const h=(i%16)/16*6,f=x=>Math.round(9*Math.max(0,Math.min(1,Math.abs((h+x)%6-3)-1)));col[i]=f(0)<<16|f(4)<<8|f(2)}col[0]=0x7f0000;col[15]=0x007f00;col[48]=0x00007f;col[63]=0x7f7f7f}
+function dibuja(){P.limpiar();P.texto('Fire Coach',0,0,2);P.rect(0,18,128,1);P.ajustar(ult.replace(/[▲▼◄►()]/g,''),0,24,128,2);P.texto('SELECT '+sel,0,46);P.texto(k.join('  '),128,46,1,1);P.marco(0,56,128,8);P.rect(2,58,Math.max(1,(sel%32+32)%32*4),4);
+ const c=$('o').getContext('2d'),im=c.createImageData(128,64);P.fb.forEach((v,i)=>{im.data.set(v?[232,244,255,255]:[4,6,10,255],i*4)});c.putImageData(im,0,0);F.oled(P.fb)}
+function anota(t){ult=t;reporte.push(t);$('log').textContent=reporte.slice(-8).join('\n');dibuja()}
+const F=new FireMidi.Fire({
+ alPad(i,ab,v){if(ab){col[i]=0x7f7f7f;anota(`Pad fila ${(i>>4)+1}, columna ${i%16+1} (fuerza ${v})`)}else setTimeout(()=>{base();F.pads(col)},150);F.pads(col)},
+ alBoton(id,ab){if(id!=='select')F.luz(id,ab?2:1);if(ab)anota('Botón '+NOM[id])},
+ alPerilla(n,d){k[n]+=d;anota(`Perilla ${n+1}: ${d>0?'+':''}${d}`)},
+ alSelect(d){sel+=d;anota(`SELECT: ${d>0?'+':''}${d}`)},
+ alCambiar(si){$('estado').textContent=si?`Conectada: ${F.nombre}`:'Se desconectó. Revisa el cable USB.';$('con').textContent=si?'Conectada':'Conectar';$('sec').hidden=!si;
+  if(si){reporte.push('Puerto: '+F.nombre);base();F.pads(col);for(const b in FireMidi.BOTON)if(b!=='modo')F.luz(b,1);[3,4,1,2].forEach((v,i)=>F.fila(i,v));F.bancos(5);dibuja()}}});
+const MSG={'sin-midi':()=>'Este navegador no tiene Web MIDI. Abre el archivo en Chrome o Edge.','politica':()=>'Aquí no se puede usar MIDI. Descarga el archivo y ábrelo en Chrome.','permiso':()=>'Chrome no dio permiso. Haz clic en el icono a la izquierda de la dirección, permite los dispositivos MIDI y recarga.','no-esta':e=>'No veo la Fire. '+(e.vistos.length?'Sí veo: '+e.vistos.join(', ')+'.':'No aparece ningún dispositivo MIDI. Revisa el cable USB.'),'ocupada':()=>'La Fire está ocupada por otro programa. Cierra FL Studio y vuelve a intentar.'};
+$('con').onclick=async()=>{$('estado').textContent='Buscando…';try{await F.conectar()}catch(e){$('estado').textContent=(MSG[e.codigo]||(()=>'Falló: '+e.message))(e)}};
+$('sec').onclick=()=>navigator.clipboard.writeText(reporte.join('\n')).then(()=>{$('sec').textContent='Copiado'}).catch(()=>{});
+setInterval(()=>F.vaciar(),40);addEventListener('pagehide',()=>{F.mandar([0xb0,0x7f,0])});base();dibuja();
+}</script></body></html>
