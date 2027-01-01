@@ -2,13 +2,27 @@
 
 Akai Fire virtual para componer por grados, con un coach que califica la armonía, la melodía y el ritmo de 0 a 100 y propone el siguiente cambio. Es un solo archivo HTML: se abre en Chrome y suena. Si tienes la Akai Fire física, la conectas y compones desde sus pads.
 
+**[English instructions](#english)**
+
 ![Fire Coach con una canción de techno sonando](docs/pantalla.png)
 
 ## Usarla
 
-1. Descarga `Fire Coach.html` y ábrelo en Chrome.
+1. Abre **[omarrx14.github.io/fire-coach](https://omarrx14.github.io/fire-coach/)** en Chrome, en una computadora. No hay que instalar nada.
 2. Para usar la Fire física, cierra FL Studio, conéctala por USB, haz clic en **Conectar Fire** y acepta el permiso MIDI.
 3. Presiona PLAY.
+
+### Descargarla
+
+Así la puedes abrir sin internet:
+
+1. En esta página, haz clic en el botón verde **Code** y luego en **Download ZIP**.
+2. Descomprime el ZIP.
+3. Abre `Fire Coach.html` en Chrome.
+
+El enlace y el archivo guardan sus presets por separado. Para pasarlos de uno a otro, usa **Presets > Exportar todos** e **Importar**.
+
+### Aprenderla
 
 Para aprenderla paso a paso, abre **Guía** en la app. Son nueve lecciones que se hacen tocando: lo que sigue parpadea en tu Fire y en la pantalla, y cada paso se marca solo cuando lo haces. También se pueden leer en [GUIA.md](GUIA.md).
 
@@ -67,3 +81,35 @@ En `pruebas/` también hay herramientas para medir el sonido (`audio.js`, `medir
 [MIT](LICENSE): puedes usarlo, modificarlo y compartirlo si conservas el aviso de autoría. Se comparte tal cual, sin garantía ni soporte.
 
 Proyecto independiente, sin relación con Akai Professional ni con Image-Line. Akai, Fire y FL Studio son marcas de sus respectivos dueños y se mencionan solo para decir con qué funciona.
+
+## English
+
+Fire Coach is a virtual Akai Fire for writing music by scale degree. A coach scores your harmony, melody and rhythm from 0 to 100 and suggests the next change. It is free, runs in the browser, and works with or without the hardware. The app itself is in Spanish for now.
+
+**Use it**
+
+1. Open [omarrx14.github.io/fire-coach](https://omarrx14.github.io/fire-coach/) in Chrome on a computer.
+2. To use your Akai Fire, close FL Studio, plug it in by USB, click **Conectar Fire** (Connect Fire) and allow MIDI access.
+3. Pick a genre with pads 9 to 16 of the top row, then press PLAY.
+
+**Use it offline:** click the green **Code** button on this page, choose **Download ZIP**, unzip it, and open `Fire Coach.html` in Chrome.
+
+**Main controls**
+
+| Control | What it does |
+| --- | --- |
+| STEP, NOTE, DRUM | Edit chords, melody or drums |
+| PERFORM | Show the coach meters |
+| BROWSER | Apply the coach's best suggestion |
+| PATTERN/SONG | Turn your loop into a song |
+| Four knobs, MODE | Genre macros; MODE switches to mixer and feel |
+| SELECT | Turn to change the value; press to switch between key, scale, tempo and color theme |
+| ALT, SHIFT + ALT | Undo, redo |
+| SHIFT + BROWSER | Your presets |
+| SHIFT + REC | Download the MIDI file |
+
+**Bring it into FL Studio:** go to File > Import > MIDI file and keep **Create one channel per track** checked.
+
+The **Guía** button opens nine hands-on lessons (in Spanish) where the next pad or button blinks on your Fire.
+
+MIT license, provided as is, without support. Independent project, not affiliated with Akai Professional or Image-Line.
