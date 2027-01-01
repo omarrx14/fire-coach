@@ -8,7 +8,7 @@ ok(B.sanear(null), null); ok(B.sanear({ musica: { genre: 'polka' } }), null); co
 ok([r.lugar, r.nombre, r.musica.bpm, r.musica.steps.length, r.musica.macros, r.tema, r.puntaje], [-1, 'a b', 124, 16, [1, 0, 0, .2], 'auto', 100]); assert(/^s\w+$/.test(r.id));
 // Ida y vuelta por archivo
 const temas = [B.sanearTema({ id: 'p1', nombre: 'Mío', campo: '#112233', casco: '#000000', acento: '#ff0000' })], l = [mk('techno', 0), mk('acid', 5, { nombre: 'Ácido ñ', tema: 'p1', temaPropio: temas[0] })], v = B.desempacar(B.empacar(l, temas)); ok(v.presets, l); ok(v.temas, temas);
-for (const m of ['no json', '{}', '[]', '{"app":"otra","presets":[]}']) { n++; assert.throws(() => B.desempacar(m), /Fire Coach/); }
+for (const m of ['no json', '{}', '[]', '{"app":"otra","presets":[]}']) { n++; assert.throws(() => B.desempacar(m), /Akai Fire Composer/); }
 // Fusionar y acomodar
 let f = B.fusionar(l, [l[0], { ...l[1], mod: 99, lugar: 40, nombre: 'Nuevo' }, mk('dnb', 0, { id: 'z', mod: 1 }), mk('dnb', 1, { id: 'y' })]); ok([[...f.cambiaron].sort(), f.fuera], [['a5', 'y', 'z'], 0]); ok(f.lista.map(p => [p.id, p.lugar, p.nombre]), [['a0', 0, 'Techno en Re menor'], ['y', 1, 'Drum & Bass en Sol menor'], ['z', 2, 'Drum & Bass en Sol menor'], ['a5', 5, 'Nuevo']]);
 let a = B.acomodar([mk('dnb', 0, { id: 'z', mod: 99 }), ...l]); ok(a.map(p => [p.id, p.lugar]), [['a0', 0], ['z', 1], ['a5', 5]]);

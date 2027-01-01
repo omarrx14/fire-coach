@@ -168,7 +168,7 @@ let n = 0; const ok = (a, b, m) => { n++; assert.deepStrictEqual(a, b, m); }, si
   }
   /* ── Dentro de Claude no hay MIDI: la primera lección lo dice ── */
   {
-    const p = await nueva(fs.readFileSync(path.join(__dirname, 'cuenta-falsa.js'), 'utf8')); await p.waitForTimeout(150); await p.click('#ver-guia'); await p.click('[data-lec=conectar]'); ok(await p.textContent('#g-num'), 'Paso 1 de 1'); si((await p.textContent('#g-texto')).includes('Fire Coach.html')); await p.click('#g-listo'); ok(await p.textContent('#g-num'), 'Terminada'); ok(p.errores, []); await p.context().close();
+    const p = await nueva(fs.readFileSync(path.join(__dirname, 'cuenta-falsa.js'), 'utf8')); await p.waitForTimeout(150); await p.click('#ver-guia'); await p.click('[data-lec=conectar]'); ok(await p.textContent('#g-num'), 'Paso 1 de 1'); si((await p.textContent('#g-texto')).includes('Akai Fire Composer.html')); await p.click('#g-listo'); ok(await p.textContent('#g-num'), 'Terminada'); ok(p.errores, []); await p.context().close();
   }
 
   console.log('guía: ' + n + ' comprobaciones bien'); await b.close();

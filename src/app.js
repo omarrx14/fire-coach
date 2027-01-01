@@ -399,7 +399,7 @@
     const p = elActivo(), que = !can ? '' : op.plan ? ', cancion' : `, ${Midi.ascii(parte())}`, nombre = p ? `${Midi.ascii(p.nombre).replace(/&/g, 'and').replace(/[^\w .-]/g, '').trim() || 'Preset'}${can && !op.plan ? que : ''} ${est.bpm} BPM` : Midi.nombreArchivo(e, que), datos = Midi.archivo(e, op);
     if (await (publicada ? bajar(nombre + '.zip', Midi.zip(nombre + '.mid', datos), 'application/zip') : bajar(nombre + '.mid', datos, 'audio/midi'))) { sucesos.midi++; avisar('MIDI', 'Descargado', null, 1600); guiar(); }
   }
-  const exportarPresets = () => bajar('Fire Coach presets.json', B.empacar(presets, propios), 'application/json');
+  const exportarPresets = () => bajar('Akai Fire Composer presets.json', B.empacar(presets, propios), 'application/json');
   async function importarPresets(archivo) {
     let d; try { d = B.desempacar(await archivo.text()); } catch (e) { return decir(e.message); }
     const f = B.fusionar(presets, d.presets), temas = d.temas.filter(t => !propios.some(x => x.id === t.id)); presets = f.lista;
@@ -909,7 +909,7 @@
   }
   function notaPresets() {
     $('nota-presets').textContent = cuenta.lista ? 'Se guardan en tu cuenta y te siguen a donde abras esta página. El archivo que usas con la Fire los guarda aparte: pásalos con Exportar todos e Importar.'
-      : 'Se guardan en este navegador. Con Exportar todos te llevas una copia, y con Importar la pasas a otra computadora o a la página de Fire Coach en Claude.';
+      : 'Se guardan en este navegador. Con Exportar todos te llevas una copia, y con Importar la pasas a otra computadora o a la página de Akai Fire Composer en Claude.';
   }
   function pintarMidi() {
     const op = opcionesMidi(), todo = !!op.plan, e = todo ? op.plan[0].e : est, { pistas, fin } = Midi.pistas(e, op), c = est.bars; for (const k of ['acordes', 'bateria', 'tiempo', 'que']) elegir('midi-' + k, ui.midi[k]);
@@ -1035,13 +1035,13 @@
     alPerilla: (n, d) => { giros[n] += d * .016; if (performance.now() - tGiro > 20) soltarGiros(); }, alSelect: d => { soltarGiros(); girarSelect(d); },
     alCambiar(si) {
       $('midi-suelta').hidden = !si; $('conectar').classList.toggle('si', si); $('conectar').lastChild.textContent = si ? 'Fire conectada' : 'Conectar Fire';
-      if (si) { $('aviso').hidden = true; avisar('Fire Coach', 'Conectada', null, 1600); pintar(); }
+      if (si) { $('aviso').hidden = true; avisar('Akai Fire', 'Conectada', null, 1600); pintar(); }
       else { if (fire.quiere) decir('La Fire se desconectó. En cuanto la vuelvas a enchufar se conecta sola.'); pintar(); }
     },
   });
   const FALLOS = {
     'sin-midi': () => 'Este navegador no puede usar MIDI. Abre la app en Chrome o Edge.',
-    politica: () => 'Dentro de Claude esta página no puede usar MIDI. Para tocar con tu Fire, descarga el archivo Fire Coach.html y ábrelo en Chrome.',
+    politica: () => 'Dentro de Claude esta página no puede usar MIDI. Para tocar con tu Fire, descarga el archivo Akai Fire Composer.html y ábrelo en Chrome.',
     permiso: () => 'Chrome no dio permiso para MIDI. Haz clic en el icono a la izquierda de la dirección, permite los dispositivos MIDI y reintenta.',
     'no-esta': e => `No veo la Fire. ${e.vistos.length ? `Sí veo: ${e.vistos.join(', ')}. ` : ''}Revisa el cable USB y reintenta.`,
     ocupada: () => 'Otro programa está usando la Fire. Cierra FL Studio, o apágala ahí en Options > MIDI settings, y reintenta.',

@@ -67,11 +67,12 @@ const Biblioteca = ((T, Temas, Cancion) => {
   /* ── Copia en archivo ───────────────────────────────────── */
   function empacar(presets, temas) {
     const d = new Date(), f = n => String(n).padStart(2, '0');
+    // 'Fire Coach' es el nombre anterior de la app. Aquí y en guardado.js se queda, para no perder los presets que ya existen
     return JSON.stringify({ app: 'Fire Coach', version: 1, fecha: `${d.getFullYear()}-${f(d.getMonth() + 1)}-${f(d.getDate())}`, presets, temas }, null, 1);
   }
   function desempacar(texto) {
-    let d; try { d = JSON.parse(texto); } catch { throw new Error('Ese archivo no se puede leer. Tiene que ser el .json que exporta Fire Coach.'); }
-    if (!d || d.app !== 'Fire Coach' || !Array.isArray(d.presets)) throw new Error('Ese archivo no es una copia de presets de Fire Coach.');
+    let d; try { d = JSON.parse(texto); } catch { throw new Error('Ese archivo no se puede leer. Tiene que ser el .json que exporta Akai Fire Composer.'); }
+    if (!d || d.app !== 'Fire Coach' || !Array.isArray(d.presets)) throw new Error('Ese archivo no es una copia de presets de Akai Fire Composer.');
     return { presets: d.presets.map(sanear).filter(Boolean), temas: (Array.isArray(d.temas) ? d.temas : []).map(sanearTema).filter(Boolean) };
   }
   // Suma lo nuevo sin mover lo que ya hay: cada uno a su pad si está libre, o al primero que haya. Del mismo preset se queda la versión más reciente

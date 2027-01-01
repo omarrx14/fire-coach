@@ -35,7 +35,7 @@ const Guia = (() => {
 
   const LECCIONES = [
     { id: 'conectar', titulo: 'Conecta tu Fire', para: 'Para componer desde los pads de tu Akai Fire. Si vas a usar la app con el mouse, salta esta lección.',
-      enClaude: [{ t: 'Dentro de Claude, esta página no puede usar MIDI. Para tocar con tu Fire, descarga el archivo **Fire Coach.html** y ábrelo en Chrome: ahí está esta misma guía.', o: 'Para usar tu Fire, abre el archivo en Chrome', listo: true }],
+      enClaude: [{ t: 'Dentro de Claude, esta página no puede usar MIDI. Para tocar con tu Fire, descarga el archivo **Akai Fire Composer.html** y ábrelo en Chrome: ahí está esta misma guía.', o: 'Para usar tu Fire, abre el archivo en Chrome', listo: true }],
       pasos: [
         { t: 'Cierra FL Studio. Windows deja que un solo programa a la vez use la Fire. Si necesitas FL abierto, apágala ahí en **Options > MIDI settings**.', o: 'Cierra FL Studio', listo: true, h: c => c.conectada },
         { t: 'Conecta la Fire por USB y haz clic en **Conectar Fire**, arriba a la derecha. Si Chrome pregunta si puede usar tus dispositivos MIDI, acepta.', o: 'Haz clic en Conectar Fire', d: 'Si Chrome recuerda el permiso, la próxima vez se conecta sola.', m: () => ({ el: '#conectar' }), h: c => c.conectada },
@@ -129,7 +129,7 @@ const Guia = (() => {
     const d = x && typeof x === 'object' ? x : {}, lec = IDS.includes(d.lec) ? d.lec : null, n = lec ? leccion(lec).pasos.length : 0;
     return { hechas: IDS.filter(i => Array.isArray(d.hechas) && d.hechas.includes(i)), lec, paso: lec && Number.isInteger(d.paso) ? Math.max(0, Math.min(n, d.paso)) : 0, activa: !!lec && d.activa === true };
   }
-  const markdown = () => `# Guía de Fire Coach
+  const markdown = () => `# Guía de Akai Fire Composer
 
 Estas son las mismas lecciones que trae la app en el botón **Guía**. Ahí se hacen tocando: lo que sigue parpadea en tu Fire y cada paso se marca solo cuando lo haces.
 

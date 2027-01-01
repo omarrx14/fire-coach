@@ -1,4 +1,4 @@
-# Guía de Fire Coach
+# Guía de Akai Fire Composer
 
 Estas son las mismas lecciones que trae la app en el botón **Guía**. Ahí se hacen tocando: lo que sigue parpadea en tu Fire y cada paso se marca solo cuando lo haces.
 

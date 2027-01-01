@@ -101,7 +101,7 @@ const Midi = ((T, Sonido, Sintesis) => {
   }
   function archivo(est, op) {
     const { pistas: P, fin } = pistas(est, op), plan = op && op.plan, us = Math.round(60e6 / est.bpm), firma = armadura(plan ? plan[0].e : est), cierre = { t: fin, o: 9, b: [0xff, 0x2f, 0] };
-    const guia = [{ t: 0, o: 0, b: texto(3, `Fire Coach: ${T.GENEROS[est.genre].nombre} en ${T.nombreTono(est.key, est.scale)}`) }, { t: 0, o: 1, b: [0xff, 0x51, 3, us >> 16 & 255, us >> 8 & 255, us & 255] }, { t: 0, o: 1, b: [0xff, 0x58, 4, 4, 2, 24, 8] }];
+    const guia = [{ t: 0, o: 0, b: texto(3, `Akai Fire Composer: ${T.GENEROS[est.genre].nombre} en ${T.nombreTono(est.key, est.scale)}`) }, { t: 0, o: 1, b: [0xff, 0x51, 3, us >> 16 & 255, us >> 8 & 255, us & 255] }, { t: 0, o: 1, b: [0xff, 0x58, 4, 4, 2, 24, 8] }];
     if (firma) guia.push({ t: 0, o: 1, b: firma });
     // Marcador al empezar cada parte, y la armadura cuando cambia de tono
     if (plan) { let antes = String(firma); plan.forEach((U, u) => { if (!U.entra) return; const t = u * 64 * TICS, f = armadura(U.e); guia.push({ t, o: 1, b: texto(6, U.nombre || U.rol) }); if (f && String(f) !== antes) { guia.push({ t, o: 1, b: f }); antes = String(f); } }); }
@@ -110,7 +110,7 @@ const Midi = ((T, Sonido, Sintesis) => {
       ...p.notas.flatMap(x => [{ t: x.a, o: 3, b: [0x90 | p.canal, x.n, x.v] }, { t: x.b, o: 2, b: [0x80 | p.canal, x.n, 0] }]), { ...cierre }]))];
     return new Uint8Array([0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, trozos.length, PPQ >> 8, PPQ & 255, ...trozos.flat()]);
   }
-  const nombreArchivo = (est, que = '') => `Fire Coach - ${ascii(`${T.GENEROS[est.genre].nombre} en ${T.nombreTono(est.key, est.scale)}`)}${que} ${est.bpm} BPM`.replace(/&/g, 'and').replace(/[^\w .,-]/g, '');
+  const nombreArchivo = (est, que = '') => `Akai Fire Composer - ${ascii(`${T.GENEROS[est.genre].nombre} en ${T.nombreTono(est.key, est.scale)}`)}${que} ${est.bpm} BPM`.replace(/&/g, 'and').replace(/[^\w .,-]/g, '');
 
   /* ZIP sin compresión: la página publicada no puede bajar .mid suelto */
   function zip(nombre, datos) {

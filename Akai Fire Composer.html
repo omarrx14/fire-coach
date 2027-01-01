@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fire Coach</title>
+<title>Akai Fire Composer</title>
 <meta name="claude:search" content="Estación para componer con una Akai Fire virtual: 64 pads de colores, pantalla OLED, perillas y botones. Se escribe por grados de la escala, con melodía, ritmo y sonido sintetizado, y un coach califica la armonía, la melodía y el ritmo de 0 a 100, muestra la tensión y la conducción de voces, y sugiere el siguiente cambio. Arma la canción completa con intro, verso y coro. Trae ocho géneros, presets propios, exportación a MIDI, temas de color editables y conexión con la Fire física. Groovebox, secuenciador de acordes, step sequencer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
@@ -264,7 +264,7 @@ td:first-child{font-weight:650;white-space:nowrap}.ayuda p{margin-top:16px;max-w
 </style>
 </head>
 <body>
-<claude-header class="tira"><h1>Fire Coach</h1><span id="activo"></span>
+<claude-header class="tira"><h1>Akai Fire Composer</h1><span id="activo"></span>
   <button id="ver-guia" aria-expanded="false" aria-controls="panel-guia">Guía</button>
   <button id="ver-presets" aria-expanded="false" aria-controls="panel-presets">Presets</button>
   <button id="ver-midi" aria-expanded="false" aria-controls="panel-midi">MIDI</button>
@@ -2568,7 +2568,7 @@ const Midi = ((T, Sonido, Sintesis) => {
   }
   function archivo(est, op) {
     const { pistas: P, fin } = pistas(est, op), plan = op && op.plan, us = Math.round(60e6 / est.bpm), firma = armadura(plan ? plan[0].e : est), cierre = { t: fin, o: 9, b: [0xff, 0x2f, 0] };
-    const guia = [{ t: 0, o: 0, b: texto(3, `Fire Coach: ${T.GENEROS[est.genre].nombre} en ${T.nombreTono(est.key, est.scale)}`) }, { t: 0, o: 1, b: [0xff, 0x51, 3, us >> 16 & 255, us >> 8 & 255, us & 255] }, { t: 0, o: 1, b: [0xff, 0x58, 4, 4, 2, 24, 8] }];
+    const guia = [{ t: 0, o: 0, b: texto(3, `Akai Fire Composer: ${T.GENEROS[est.genre].nombre} en ${T.nombreTono(est.key, est.scale)}`) }, { t: 0, o: 1, b: [0xff, 0x51, 3, us >> 16 & 255, us >> 8 & 255, us & 255] }, { t: 0, o: 1, b: [0xff, 0x58, 4, 4, 2, 24, 8] }];
     if (firma) guia.push({ t: 0, o: 1, b: firma });
     // Marcador al empezar cada parte, y la armadura cuando cambia de tono
     if (plan) { let antes = String(firma); plan.forEach((U, u) => { if (!U.entra) return; const t = u * 64 * TICS, f = armadura(U.e); guia.push({ t, o: 1, b: texto(6, U.nombre || U.rol) }); if (f && String(f) !== antes) { guia.push({ t, o: 1, b: f }); antes = String(f); } }); }
@@ -2577,7 +2577,7 @@ const Midi = ((T, Sonido, Sintesis) => {
       ...p.notas.flatMap(x => [{ t: x.a, o: 3, b: [0x90 | p.canal, x.n, x.v] }, { t: x.b, o: 2, b: [0x80 | p.canal, x.n, 0] }]), { ...cierre }]))];
     return new Uint8Array([0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, trozos.length, PPQ >> 8, PPQ & 255, ...trozos.flat()]);
   }
-  const nombreArchivo = (est, que = '') => `Fire Coach - ${ascii(`${T.GENEROS[est.genre].nombre} en ${T.nombreTono(est.key, est.scale)}`)}${que} ${est.bpm} BPM`.replace(/&/g, 'and').replace(/[^\w .,-]/g, '');
+  const nombreArchivo = (est, que = '') => `Akai Fire Composer - ${ascii(`${T.GENEROS[est.genre].nombre} en ${T.nombreTono(est.key, est.scale)}`)}${que} ${est.bpm} BPM`.replace(/&/g, 'and').replace(/[^\w .,-]/g, '');
 
   /* ZIP sin compresión: la página publicada no puede bajar .mid suelto */
   function zip(nombre, datos) {
@@ -2661,11 +2661,12 @@ const Biblioteca = ((T, Temas, Cancion) => {
   /* ── Copia en archivo ───────────────────────────────────── */
   function empacar(presets, temas) {
     const d = new Date(), f = n => String(n).padStart(2, '0');
+    // 'Fire Coach' es el nombre anterior de la app. Aquí y en guardado.js se queda, para no perder los presets que ya existen
     return JSON.stringify({ app: 'Fire Coach', version: 1, fecha: `${d.getFullYear()}-${f(d.getMonth() + 1)}-${f(d.getDate())}`, presets, temas }, null, 1);
   }
   function desempacar(texto) {
-    let d; try { d = JSON.parse(texto); } catch { throw new Error('Ese archivo no se puede leer. Tiene que ser el .json que exporta Fire Coach.'); }
-    if (!d || d.app !== 'Fire Coach' || !Array.isArray(d.presets)) throw new Error('Ese archivo no es una copia de presets de Fire Coach.');
+    let d; try { d = JSON.parse(texto); } catch { throw new Error('Ese archivo no se puede leer. Tiene que ser el .json que exporta Akai Fire Composer.'); }
+    if (!d || d.app !== 'Fire Coach' || !Array.isArray(d.presets)) throw new Error('Ese archivo no es una copia de presets de Akai Fire Composer.');
     return { presets: d.presets.map(sanear).filter(Boolean), temas: (Array.isArray(d.temas) ? d.temas : []).map(sanearTema).filter(Boolean) };
   }
   // Suma lo nuevo sin mover lo que ya hay: cada uno a su pad si está libre, o al primero que haya. Del mismo preset se queda la versión más reciente
@@ -3091,7 +3092,7 @@ const Guia = (() => {
 
   const LECCIONES = [
     { id: 'conectar', titulo: 'Conecta tu Fire', para: 'Para componer desde los pads de tu Akai Fire. Si vas a usar la app con el mouse, salta esta lección.',
-      enClaude: [{ t: 'Dentro de Claude, esta página no puede usar MIDI. Para tocar con tu Fire, descarga el archivo **Fire Coach.html** y ábrelo en Chrome: ahí está esta misma guía.', o: 'Para usar tu Fire, abre el archivo en Chrome', listo: true }],
+      enClaude: [{ t: 'Dentro de Claude, esta página no puede usar MIDI. Para tocar con tu Fire, descarga el archivo **Akai Fire Composer.html** y ábrelo en Chrome: ahí está esta misma guía.', o: 'Para usar tu Fire, abre el archivo en Chrome', listo: true }],
       pasos: [
         { t: 'Cierra FL Studio. Windows deja que un solo programa a la vez use la Fire. Si necesitas FL abierto, apágala ahí en **Options > MIDI settings**.', o: 'Cierra FL Studio', listo: true, h: c => c.conectada },
         { t: 'Conecta la Fire por USB y haz clic en **Conectar Fire**, arriba a la derecha. Si Chrome pregunta si puede usar tus dispositivos MIDI, acepta.', o: 'Haz clic en Conectar Fire', d: 'Si Chrome recuerda el permiso, la próxima vez se conecta sola.', m: () => ({ el: '#conectar' }), h: c => c.conectada },
@@ -3185,7 +3186,7 @@ const Guia = (() => {
     const d = x && typeof x === 'object' ? x : {}, lec = IDS.includes(d.lec) ? d.lec : null, n = lec ? leccion(lec).pasos.length : 0;
     return { hechas: IDS.filter(i => Array.isArray(d.hechas) && d.hechas.includes(i)), lec, paso: lec && Number.isInteger(d.paso) ? Math.max(0, Math.min(n, d.paso)) : 0, activa: !!lec && d.activa === true };
   }
-  const markdown = () => `# Guía de Fire Coach
+  const markdown = () => `# Guía de Akai Fire Composer
 
 Estas son las mismas lecciones que trae la app en el botón **Guía**. Ahí se hacen tocando: lo que sigue parpadea en tu Fire y cada paso se marca solo cuando lo haces.
 
@@ -3603,7 +3604,7 @@ ${FALLAS.map(([q, r]) => `**${q}.** ${r}`).join('\n\n')}
     const p = elActivo(), que = !can ? '' : op.plan ? ', cancion' : `, ${Midi.ascii(parte())}`, nombre = p ? `${Midi.ascii(p.nombre).replace(/&/g, 'and').replace(/[^\w .-]/g, '').trim() || 'Preset'}${can && !op.plan ? que : ''} ${est.bpm} BPM` : Midi.nombreArchivo(e, que), datos = Midi.archivo(e, op);
     if (await (publicada ? bajar(nombre + '.zip', Midi.zip(nombre + '.mid', datos), 'application/zip') : bajar(nombre + '.mid', datos, 'audio/midi'))) { sucesos.midi++; avisar('MIDI', 'Descargado', null, 1600); guiar(); }
   }
-  const exportarPresets = () => bajar('Fire Coach presets.json', B.empacar(presets, propios), 'application/json');
+  const exportarPresets = () => bajar('Akai Fire Composer presets.json', B.empacar(presets, propios), 'application/json');
   async function importarPresets(archivo) {
     let d; try { d = B.desempacar(await archivo.text()); } catch (e) { return decir(e.message); }
     const f = B.fusionar(presets, d.presets), temas = d.temas.filter(t => !propios.some(x => x.id === t.id)); presets = f.lista;
@@ -4113,7 +4114,7 @@ ${FALLAS.map(([q, r]) => `**${q}.** ${r}`).join('\n\n')}
   }
   function notaPresets() {
     $('nota-presets').textContent = cuenta.lista ? 'Se guardan en tu cuenta y te siguen a donde abras esta página. El archivo que usas con la Fire los guarda aparte: pásalos con Exportar todos e Importar.'
-      : 'Se guardan en este navegador. Con Exportar todos te llevas una copia, y con Importar la pasas a otra computadora o a la página de Fire Coach en Claude.';
+      : 'Se guardan en este navegador. Con Exportar todos te llevas una copia, y con Importar la pasas a otra computadora o a la página de Akai Fire Composer en Claude.';
   }
   function pintarMidi() {
     const op = opcionesMidi(), todo = !!op.plan, e = todo ? op.plan[0].e : est, { pistas, fin } = Midi.pistas(e, op), c = est.bars; for (const k of ['acordes', 'bateria', 'tiempo', 'que']) elegir('midi-' + k, ui.midi[k]);
@@ -4239,13 +4240,13 @@ ${FALLAS.map(([q, r]) => `**${q}.** ${r}`).join('\n\n')}
     alPerilla: (n, d) => { giros[n] += d * .016; if (performance.now() - tGiro > 20) soltarGiros(); }, alSelect: d => { soltarGiros(); girarSelect(d); },
     alCambiar(si) {
       $('midi-suelta').hidden = !si; $('conectar').classList.toggle('si', si); $('conectar').lastChild.textContent = si ? 'Fire conectada' : 'Conectar Fire';
-      if (si) { $('aviso').hidden = true; avisar('Fire Coach', 'Conectada', null, 1600); pintar(); }
+      if (si) { $('aviso').hidden = true; avisar('Akai Fire', 'Conectada', null, 1600); pintar(); }
       else { if (fire.quiere) decir('La Fire se desconectó. En cuanto la vuelvas a enchufar se conecta sola.'); pintar(); }
     },
   });
   const FALLOS = {
     'sin-midi': () => 'Este navegador no puede usar MIDI. Abre la app en Chrome o Edge.',
-    politica: () => 'Dentro de Claude esta página no puede usar MIDI. Para tocar con tu Fire, descarga el archivo Fire Coach.html y ábrelo en Chrome.',
+    politica: () => 'Dentro de Claude esta página no puede usar MIDI. Para tocar con tu Fire, descarga el archivo Akai Fire Composer.html y ábrelo en Chrome.',
     permiso: () => 'Chrome no dio permiso para MIDI. Haz clic en el icono a la izquierda de la dirección, permite los dispositivos MIDI y reintenta.',
     'no-esta': e => `No veo la Fire. ${e.vistos.length ? `Sí veo: ${e.vistos.join(', ')}. ` : ''}Revisa el cable USB y reintenta.`,
     ocupada: () => 'Otro programa está usando la Fire. Cierra FL Studio, o apágala ahí en Options > MIDI settings, y reintenta.',
