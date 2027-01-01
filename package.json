@@ -2,6 +2,7 @@
   "name": "fire-coach",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Akai Fire virtual para componer por grados, con un coach que califica armonía, melodía y ritmo",
   "scripts": {
     "armar": "node armar.js",

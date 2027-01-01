@@ -61,3 +61,9 @@ En `pruebas/` también hay herramientas para medir el sonido (`audio.js`, `medir
 - Todo se puede hacer desde los pads. La pantalla de la PC es para cambiar presets y ver el coach.
 - El coach califica estructura, no gusto, y no castiga lo que el género pide.
 - Clásica pura es pura: tríadas limpias, cadencias clásicas, pedal y arpegio. Sin jazz ni batería.
+
+## Licencia
+
+[MIT](LICENSE): puedes usarlo, modificarlo y compartirlo si conservas el aviso de autoría. Se comparte tal cual, sin garantía ni soporte.
+
+Proyecto independiente, sin relación con Akai Professional ni con Image-Line. Akai, Fire y FL Studio son marcas de sus respectivos dueños y se mencionan solo para decir con qué funciona.
